@@ -95,3 +95,10 @@ User explicitly authorized hosted database creation. Applied foundation and secu
 - Missing app environment configuration fails closed; no credentials/keys were retrieved and no staff accounts or memberships were created.
 - 34 tests pass including mocked Auth/action boundaries. Successful real hosted login/refresh and revoked-member HTTP tests remain required; see staff-access-setup.md.
 - Client anonymous Auth bootstrap and check-in workflow remain next, behind the existing disabled intake gates.
+
+## Client check-in implementation progress
+- Added category-compatible form, PHP reference fees (no totals), approved preparation reminders, and combined phytochemical panel presentation.
+- Added anonymous-session bootstrap with staff-session preservation, pre-RPC request-token persistence, owned-ticket recovery, and manual private ticket refresh, all behind disabled live intake.
+- Added /demo with fixed synthetic contact fields, a clearly labeled subset catalog, and visual ticket/status simulation; no Auth, storage writes, or Supabase submissions on the demo path.
+- 47 automated tests pass; production build/lint/types and HTTP route smoke checks passed. Real browser/Auth/device tests remain pending.
+- Next stage: Realtime owner-isolated subscriptions and mobile alerts/Wake Lock. Catalog seeding, Auth configuration, operating hours, and privacy/retention approvals remain unresolved gates.

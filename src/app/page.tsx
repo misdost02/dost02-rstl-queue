@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { IntakePortal } from '@/components/client/intake-portal';
 import { ArrowRight, FlaskConical, Leaf, Droplets, Utensils, ShieldCheck } from 'lucide-react';
 import { laboratory, sampleCategories } from '@/lib/config';
 export default function Home() {
@@ -11,11 +12,7 @@ export default function Home() {
       <p className="mb-5 text-xs font-bold uppercase tracking-[.2em] text-teal-800">Sample drop-off & client queue</p>
       <h1 className="max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl">A simpler arrival.<br/><span className="text-teal-700">A clearer next step.</span></h1>
       <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">Your laboratory visit, organized. Check in, keep your private ticket open, and know when to proceed to the Counter.</p>
-      <section aria-labelledby="setup-heading" className="mt-9 max-w-2xl rounded-2xl border border-amber-200 bg-amber-50 p-6">
-        <p className="text-xs font-bold uppercase tracking-widest text-amber-900">Development preview · Not accepting check-ins</p>
-        <h2 id="setup-heading" className="mt-3 text-xl font-bold">We’re preparing your intake experience</h2>
-        <p className="mt-2 leading-relaxed text-slate-700">Online registration is not available yet. Please speak with laboratory staff at the Counter. Do not submit personal information through this preview.</p>
-      </section>
+      <IntakePortal/>
       <section aria-labelledby="samples-heading" className="mt-12">
         <h2 id="samples-heading" className="text-lg font-bold">Samples we accept</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-3">{[
