@@ -1,0 +1,74 @@
+# Development roadmap
+
+## Project
+DOST02-RSTL sample drop-off and client queue application.
+Supabase project: `ezisgvhbwabszmutwwek`.
+
+## Agreed technical direction
+- Next.js App Router, TypeScript, Tailwind CSS, Lucide icons.
+- Supabase PostgreSQL, Auth, RLS, and Realtime.
+- Login-free anonymous Auth for clients; explicit protected staff membership for staff privileges.
+- Clients can read only their own tickets; subscription filters are not authorization.
+- Atomic daily numbering by Asia/Manila date: W for water, F for food, P for plant extract.
+- Version-controlled reviewed migrations; inspect existing project before changes.
+- Server-only secrets and AI integration; send only aggregate metrics to AI.
+- Browser audio requires activation; Wake Lock and vibration are best-effort. Document manual fallback.
+
+## Steps and acceptance gates
+- [ ] 1. Finalize laboratory configuration. See laboratory-configuration.md; obtain staff approval.
+- [ ] 2. Initialize application and environments. Verify lint, types, production build, and local development.
+- [ ] 3. Inspect Supabase and build migrations. Preserve unrelated objects; test atomic numbering under concurrency.
+- [ ] 4. Implement Auth, explicit staff membership, RLS, and secure RPCs. Prove ownership isolation and no privilege escalation.
+- [ ] 5. Build client check-in and digital ticket. Validate mobile UX, idempotency, refresh/session recovery.
+- [ ] 6. Implement private alerts. Verify targeted call/recall, browser fallbacks, and reconnection.
+- [ ] 7. Build staff console. Verify transitions, audit history, and concurrent staff conflicts.
+- [ ] 8. Add private position/wait estimates. Match staff ordering, holds, priority, and available bays.
+- [ ] 9. Add staff-only daily digest. Verify Manila boundaries, aggregate calculations, no PII, and AI fallback.
+- [ ] 10. Run security and acceptance tests. Include anonymous enumeration denial, cross-client read/subscription denial, concurrent numbering, retries, midnight reset, recalls, offline recovery, and accessibility.
+- [ ] 11. Deploy and pilot. Review migrations, configure Auth/Realtime/Vercel, provision staff, smoke test, print QR, train staff, and test manual fallback before go-live.
+
+## Current status
+Step 1 in progress. Configuration is a draft until the laboratory approves unresolved settings.
+Do not treat proposed defaults as approved requirements.
+
+## Step 1 progress
+- Eight supplied service posters transcribed in service-catalog.md, including methods, listed fees, and packages.
+- Confirmed: one intake counter; urgency requires staff approval before priority.
+- Operating hours deferred by user. Service matrix compatibility, feeds scope, plant extract panel/fee rules, and remaining operational policies still need approval.
+- One-counter design supersedes earlier multi-bay UI/capacity examples.
+
+### Additional Step 1 confirmations
+- All water tests/packages apply to both potable water and wastewater.
+- Add category with exact display name Feeds; numbering group pending confirmation.
+- Phytochemical screening is one combined three-target panel for PHP 487.50, superseding earlier independent target-selection assumptions.
+- Current PHP fees may be displayed for reference; queue-only scope excludes quotations, billing, and payments.
+
+### Queue workflow confirmations
+- Feeds shares the daily F sequence with food.
+- One receiving counter, client-facing label Counter.
+- HOLD/NO_SHOW requeues join the end; preserve original arrival timestamp and use a separate queue-entry timestamp for ordering.
+- Authorized staff can create tickets for clients without phones and call numbers verbally; audit staff-assisted creation.
+
+### Preparation, carryover, and privacy decisions
+- Preparation posters transcribed in sample-preparation.md; show supplied requirements without inferred temperatures, volume summation, or automated acceptance decisions.
+- Unfinished tickets carry over to the next operating day; retain original numbering date and ticket history. Reopening ordering/state behavior remains to be confirmed.
+- Staff-assisted clients without a contact number may have NULL contact_phone; self-service still requires it.
+- No approved privacy notice or retention policy exists. Drafting and authorized review are production-readiness gates; use synthetic PII during development.
+
+### Carryover and privacy follow-up
+- Approved: carried-over waiting tickets precede new arrivals subject to approved urgency; explicit requeues still go to the end.
+- Reopening CALLED/HOLD state proposal awaiting explanation and user decision.
+- Requested privacy notice draft and retention decision sheet created; approval remains pending and no production policy is implied.
+
+### Approved reopening and privacy framework
+- User approved reopening status rules: CALLED -> WAITING retaining position/history; WAITING unchanged; HOLD unchanged; RECEIVED/NO_SHOW unchanged. Explicit HOLD/NO_SHOW requeues still go to end.
+- Reopening must be audited, idempotent, and scoped to a previous operating session; mechanism/timing awaits schedule decision.
+- Governing framework confirmed by user: Philippine Data Privacy Act of 2012 (RA 10173), https://privacy.gov.ph/data-privacy-act/ . Privacy drafts and retention durations remain unapproved.
+
+## Implementation handoff — Step 2 scaffold
+User authorized proceeding with development while outstanding Step 1 settings remain pending. Step 1 is not fully signed off.
+- Added Next.js App Router/TypeScript/Tailwind/Lucide scaffold and responsive informational client page.
+- Live check-in remains disabled; staff routes contain no data and no credential form.
+- Added environment template, unused Supabase client factories, lint/types/tests/build scripts, CI, and setup README.
+- Local Supabase configuration, migrations, auth lifecycle, RLS, and actual queue functionality remain future work; Step 2 environment work is not fully complete until local/test backend setup.
+- Verified production build, type checking, and three configuration tests. Dependency audit after updating test tooling reported zero vulnerabilities.
