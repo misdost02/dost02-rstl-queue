@@ -38,7 +38,7 @@ All queue mutations lock the singleton control row before ticket changes. This i
 ## Not yet released
 - No active catalog seeded; food/matrix and package selection details still require review.
 - Hosted anonymous Auth not configured or verified; staff accounts/memberships not provisioned.
-- No app sign-in/session refresh, client form submission, or staff UI wiring yet.
+- App staff sign-in/session refresh, membership guards, and initial staff action forms are implemented in the subsequent Auth integration. App credentials/staff provisioning and successful hosted Auth verification remain pending. Client form submission is not implemented yet.
 - Realtime, targeted mobile alerts, queue estimates, AI digest, public rate limiting/CAPTCHA are pending.
 - Operating schedule and privacy notice/retention approval are pending.
 - Requeue currently retains approved priority; explicit arrival ordering is within priority groups. Confirm detailed urgent policy before enabling intake.

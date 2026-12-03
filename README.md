@@ -1,6 +1,6 @@
 # DOST02-RSTL Sample Intake Queue
 
-Mobile-first laboratory intake application. Currently implementing **Step 4: secure queue operations**; live check-in and staff authentication UI are deliberately unavailable. The database foundation and workflow migrations have been applied to DOST02-RSTL, with database-level intake disabled.
+Mobile-first laboratory intake application. Currently implementing **Step 4: secure queue operations**; live check-in remains disabled. Staff authentication and an initial protected workspace are implemented but require environment configuration and approved staff provisioning. The database foundation and workflow migrations have been applied to DOST02-RSTL, with database-level intake disabled.
 
 ## Local development
 Requires Node.js 22.12+ and npm.
@@ -26,7 +26,7 @@ CI runs the same checks. `npm start` serves the production build on all interfac
 - Six categories: potable water, wastewater, raw food, processed food, Feeds, plant extract.
 - Single Counter; staff-reviewed urgency; daily W/F/P sequences; approved carryover rules.
 - Queue-only: reference fees, no quotations, billing, or payments.
-- Supabase browser/server factories are prepared but unused. Auth cookie refresh, anonymous sign-in UI, staff route enforcement, and Realtime are not implemented yet. Database RLS and membership-checked workflow functions are implemented. `/staff` redirects to a non-interactive login placeholder, not a working protected console.
+- Staff login, cookie refresh, server-side membership guards, and initial action forms are implemented. Without environment configuration, `/staff` redirects to a setup notice; no credentials are collected. Client anonymous-session UI and Realtime are not implemented yet. See docs/staff-access-setup.md.
 - Operating schedule, privacy notice/retention approval, and remaining catalog rules are pending.
 - Local Supabase CLI configuration and embedded PostgreSQL tests are included; full local stack verification still requires Docker.
 
@@ -34,3 +34,6 @@ See [development roadmap](docs/development-plan.md), [laboratory configuration](
 
 ## Database foundation (Step 3 in progress)
 See [database setup and verification](docs/database-foundation.md). Version-controlled migrations and embedded PostgreSQL tests are included. `npm test` runs both configuration and database-foundation tests using synthetic data. The foundation and workflow migrations have now been applied to the hosted database; see [deployment status](docs/database-deployment.md). Full local Supabase requires Docker, unavailable in this sandbox.
+
+## Staff access
+See [staff authentication setup and limitations](docs/staff-access-setup.md). No staff accounts are auto-created, and login never enables public intake.

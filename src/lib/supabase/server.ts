@@ -2,14 +2,17 @@ import 'server-only';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { getSupabaseEnvironment } from './environment';
-// Read-only server-component client. Auth mutations/session refresh will be
-// implemented in the Auth stage with explicit cookie-writing request handlers.
-export async function createClient() {
+// Server Components use the read-only default. Server Actions explicitly opt in
+// to writing refreshed/auth cookies. The request proxy handles read-page refresh.
+export async function createClient(writableCookies = false) {
   const { url, key } = getSupabaseEnvironment();
   const store = await cookies();
   return createServerClient(url, key, {
-    cookies: { getAll: () => store.getAll(), setAll: () => {
-      throw new Error('Session writes require an Auth request handler; not available in the scaffold.');
-    } },
+    cookies: {
+      getAll: () => store.getAll(),
+      setAll: (values) => {
+        if (writableCookies) values.forEach(({ name, value, options }) => store.set(name, value, options));
+      },
+    },
   });
 }

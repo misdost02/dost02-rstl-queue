@@ -88,3 +88,10 @@ User explicitly authorized hosted database creation. Applied foundation and secu
 - Twenty embedded SQL/config tests pass. Hosted metadata/privilege verification passed; real multi-connection and Auth/Realtime device tests remain pending.
 - Step 4 remains in progress: actual Auth integration, staff provisioning, and Realtime isolation are not complete.
 - See database-deployment.md for authoritative current deployment state; earlier unapplied-foundation notes are historical.
+
+## Staff Auth integration progress
+- Added email/password login/logout server actions, verified-user + explicit active membership guards, request cookie refresh, and private/no-store staff responses.
+- Initial protected workspace queries unresolved tickets and submits membership-checked versioned ticket RPC actions. Realtime and full console UI are pending.
+- Missing app environment configuration fails closed; no credentials/keys were retrieved and no staff accounts or memberships were created.
+- 34 tests pass including mocked Auth/action boundaries. Successful real hosted login/refresh and revoked-member HTTP tests remain required; see staff-access-setup.md.
+- Client anonymous Auth bootstrap and check-in workflow remain next, behind the existing disabled intake gates.
