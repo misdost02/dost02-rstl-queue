@@ -72,3 +72,10 @@ User authorized proceeding with development while outstanding Step 1 settings re
 - Added environment template, unused Supabase client factories, lint/types/tests/build scripts, CI, and setup README.
 - Local Supabase configuration, migrations, auth lifecycle, RLS, and actual queue functionality remain future work; Step 2 environment work is not fully complete until local/test backend setup.
 - Verified production build, type checking, and three configuration tests. Dependency audit after updating test tooling reported zero vulnerabilities.
+
+## Step 3 foundation progress
+- Read-only hosted metadata inspection found no application tables/policies in checked schemas, no recorded migrations, and no Realtime published tables.
+- Prepared an unapplied foundation migration with ticket schema, catalog tables, membership, internal numbering allocator, and read-isolation RLS. No hosted changes.
+- Initialized local Supabase CLI 3.5.0 configuration (local anonymous sign-in enabled). Docker/psql unavailable here; full stack and multi-connection concurrency are not verified.
+- Embedded PostgreSQL tests cover basic RLS, write denial, membership distinction, date-scoped counter increments, and numbering over 99; see database-foundation.md for limitations and remaining gates.
+- Step 3 remains in progress; no claim of complete Auth, Realtime, workflow, catalog seeding, or concurrency verification.

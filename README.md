@@ -31,3 +31,6 @@ CI runs the same checks. `npm start` serves the production build on all interfac
 - Local Supabase CLI/configuration and database tests belong to Step 3 and have not yet been set up.
 
 See [development roadmap](docs/development-plan.md), [laboratory configuration](docs/laboratory-configuration.md), [service catalog](docs/service-catalog.md), and [preparation requirements](docs/sample-preparation.md). Privacy drafts are not approved for production.
+
+## Database foundation (Step 3 in progress)
+See [database setup and verification](docs/database-foundation.md). A reviewed-before-application migration and embedded PostgreSQL tests are now included. `npm test` runs both configuration and database-foundation tests using synthetic data. The hosted database has only been inspected read-only; the migration has **not** been applied. Full local Supabase requires Docker, unavailable in this sandbox.
