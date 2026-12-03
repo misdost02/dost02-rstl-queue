@@ -26,7 +26,7 @@ CI runs the same checks. `npm start` serves the production build on all interfac
 - Six categories: potable water, wastewater, raw food, processed food, Feeds, plant extract.
 - Single Counter; staff-reviewed urgency; daily W/F/P sequences; approved carryover rules.
 - Queue-only: reference fees, no quotations, billing, or payments.
-- Staff login, cookie refresh, server-side membership guards, and initial action forms are implemented. Without environment configuration, `/staff` redirects to a setup notice; no credentials are collected. Client anonymous-session bootstrap, form, recovery, and manual ticket refresh are prepared behind disabled intake gates. Realtime is not implemented yet. See docs/staff-access-setup.md.
+- Staff login, cookie refresh, server-side membership guards, and initial action forms are implemented. Without environment configuration, `/staff` redirects to a setup notice; no credentials are collected. Client anonymous-session bootstrap, form, recovery, and manual ticket refresh are prepared behind disabled intake gates. Ticket-specific Realtime/visible-tab fallback and device alert code are prepared; hosted publication and actual device verification remain pending. See docs/staff-access-setup.md.
 - Operating schedule, privacy notice/retention approval, and remaining catalog rules are pending.
 - Local Supabase CLI configuration and embedded PostgreSQL tests are included; full local stack verification still requires Docker.
 
@@ -39,4 +39,7 @@ See [database setup and verification](docs/database-foundation.md). Version-cont
 See [staff authentication setup and limitations](docs/staff-access-setup.md). No staff accounts are auto-created, and login never enables public intake.
 
 ## Client demo and check-in
-Open `/demo` to try the synthetic check-in form and ticket. Nothing is sent or persisted. The real flow remains disabled; see [client implementation and release gates](docs/client-check-in.md).
+Open `/demo` to try the synthetic check-in form and ticket. Nothing is sent to Supabase or persisted. Enable sound in the demo to try a called-ticket chime/vibration and best-effort Wake Lock. The real flow remains disabled; see [client implementation and release gates](docs/client-check-in.md).
+
+## Ticket alerts
+See [Realtime and device-alert implementation and verification gates](docs/realtime-alerts.md). The newest publication migration is prepared but not applied remotely. Browser alerts cannot guarantee delivery while locked/backgrounded.

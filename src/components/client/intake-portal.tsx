@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { laboratory } from '@/lib/config';
 import { createClient } from '@/lib/supabase/client';
@@ -8,6 +8,8 @@ import { clearRequestToken, ensureAnonymousClient, getRequestToken } from '@/lib
 import { demoServices, makeDemoTicket } from '@/lib/intake/demo';
 import { ticketColumns, type AnalysisService, type Category, type ClientTicket, type IntakeInput } from '@/lib/intake/types';
 import { CheckInForm } from './check-in-form';
+import { acceptTicketSnapshot } from '@/lib/alerts/call-state';
+import { usePrivateTicket } from '@/hooks/use-private-ticket';
 import { DigitalTicket } from './digital-ticket';
 
 export function IntakePortal({ demo = false }: { demo?: boolean }) {
@@ -18,6 +20,8 @@ export function IntakePortal({ demo = false }: { demo?: boolean }) {
   const [busy,setBusy]=useState(false); const [error,setError]=useState('');
   // Both UI and submit paths enforce the app gate; the database has a separate gate.
   const enabled = laboratory.checkInEnabled && isSupabaseConfigured();
+  const lostIdentity=useCallback(()=>{setTicket(null);setChosen([]);setReady(false);setError('Your client session changed. Restore your ticket on its original browser or ask staff for help.');},[]);
+  const liveStatus=usePrivateTicket(enabled&&!demo?ticket?.id??null:null,demo,setTicket,lostIdentity);
   async function begin() {
     if(!enabled||demo) return;
     setBusy(true);setError('');
@@ -66,7 +70,8 @@ export function IntakePortal({ demo = false }: { demo?: boolean }) {
     try {const client=createClient();const user=await ensureAnonymousClient(client);
       const {data,error:readError}=await client.from('intake_tickets').select(ticketColumns).eq('id',ticket.id).eq('client_user_id',user.id).single();
       if(readError||!data) throw new Error('Ticket refresh failed. Your last confirmed state is shown; please retry or ask staff.');
-      setTicket(data as ClientTicket);
+      const next=data as ClientTicket;
+      setTicket(current=>current&&acceptTicketSnapshot(current,next)?next:current);
     } catch(e) {setError(e instanceof Error?e.message:'Unable to refresh ticket.');} finally {setBusy(false);}
   }
   function newVisit() {
@@ -76,9 +81,9 @@ export function IntakePortal({ demo = false }: { demo?: boolean }) {
   return <section aria-labelledby="check-in-heading" className="mt-10 max-w-2xl">
     <h2 id="check-in-heading" className="text-2xl font-bold">{demo?'Try the check-in experience':ticket?'Your sample intake ticket':'Client check-in'}</h2>
     {!demo&&!enabled?<div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-6"><p className="text-xs font-bold uppercase tracking-widest text-amber-900">Not accepting online check-ins</p><p className="mt-3 text-sm leading-relaxed">Please speak with staff at the Counter. Live intake remains closed while laboratory configuration, privacy approval, and security verification are completed.</p><Link href="/demo" className="mt-5 inline-block min-h-11 rounded-lg bg-teal-700 px-4 py-3 text-sm font-bold text-white">Try a demo with synthetic details →</Link></div>:
-      ticket?<DigitalTicket ticket={ticket} services={chosen} demo={demo} refresh={!demo?refresh:undefined} newVisit={newVisit}/>:
+      ticket?<DigitalTicket ticket={ticket} services={chosen} demo={demo} liveStatus={liveStatus} demoReset={demo?()=>setTicket({...ticket,status:'WAITING',row_version:ticket.row_version+1}):undefined} refresh={!demo?refresh:undefined} newVisit={newVisit}/>:
       ready?<CheckInForm services={services} demo={demo} submit={submit}/>:<div className="mt-5 rounded-2xl border border-slate-200 bg-white p-6"><p className="text-sm leading-relaxed">No account or password is needed. This device will store a private session and ticket token to restore your ticket. Use only your own device. If browser storage is cleared, ask staff for help.</p><button onClick={()=>void begin()} disabled={busy} className="mt-5 min-h-12 rounded-xl bg-teal-700 px-5 py-3 font-bold text-white disabled:opacity-50">{busy?'Checking your session…':'Begin / restore my ticket'}</button></div>}
-    {demo&&ticket&&<div className="mt-5 rounded-xl border border-dashed border-teal-400 p-5"><h3 className="text-sm font-bold">Demo controls — simulate staff actions</h3><div className="mt-3 flex flex-wrap gap-3">{(['WAITING','CALLED','HOLD','RECEIVED'] as const).map(status=><button key={status} onClick={()=>setTicket({...ticket,status,called_at:status==='CALLED'?new Date().toISOString():ticket.called_at})} className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm">{status.replace('_',' ')}</button>)}</div></div>}
+    {demo&&ticket&&<div className="mt-5 rounded-xl border border-dashed border-teal-400 p-5"><h3 className="text-sm font-bold">Demo controls — simulate staff actions</h3><div className="mt-3 flex flex-wrap gap-3">{(['WAITING','CALLED','HOLD','RECEIVED'] as const).map(status=><button key={status} onClick={()=>setTicket({...ticket,status,row_version:ticket.row_version+1,called_at:status==='CALLED'?new Date().toISOString():ticket.called_at})} className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm">{status.replace('_',' ')}</button>)}</div></div>}
     {!demo&&enabled&&ready&&!ticket&&<button onClick={()=>void begin()} disabled={busy} className="mt-5 min-h-11 rounded-lg border border-teal-700 px-4 py-2 text-sm font-semibold text-teal-800">Restore an existing ticket instead</button>}
     {error&&<p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-900">{error}</p>}
     {busy&&<p role="status" className="mt-3 text-sm text-slate-600">Checking your ticket…</p>}

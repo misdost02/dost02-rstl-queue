@@ -10,5 +10,5 @@ export const demoServices: AnalysisService[] = [
   { id:'demo-plant-ast',name:'Antimicrobial Susceptibility Test — S. aureus',family:'MICROBIOLOGICAL',method:'Paper Disc Diffusion',reference_fee_php:600,categories:['PLANT_EXTRACT'] },
 ];
 export function makeDemoTicket(input: IntakeInput): ClientTicket {
-  return { id:'demo-ticket',ticket_number:`${sampleCategories.find(c=>c.code===input.category)!.prefix}-01`,queue_date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),sample_category:input.category,sample_count:input.sampleCount,status:'WAITING',created_at:new Date().toISOString(),called_at:null,is_rush:false,urgency_declared:input.urgency };
+  return { row_version:1,id:'demo-ticket',ticket_number:`${sampleCategories.find(c=>c.code===input.category)!.prefix}-01`,queue_date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),sample_category:input.category,sample_count:input.sampleCount,status:'WAITING',created_at:new Date().toISOString(),called_at:null,is_rush:false,urgency_declared:input.urgency };
 }

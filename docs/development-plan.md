@@ -102,3 +102,9 @@ User explicitly authorized hosted database creation. Applied foundation and secu
 - Added /demo with fixed synthetic contact fields, a clearly labeled subset catalog, and visual ticket/status simulation; no Auth, storage writes, or Supabase submissions on the demo path.
 - 47 automated tests pass; production build/lint/types and HTTP route smoke checks passed. Real browser/Auth/device tests remain pending.
 - Next stage: Realtime owner-isolated subscriptions and mobile alerts/Wake Lock. Catalog seeding, Auth configuration, operating hours, and privacy/retention approvals remain unresolved gates.
+
+## Step 6 — client Realtime and alert code
+- Prepared ticket-specific UPDATE subscription with verified owner-scoped re-fetch, version ordering, reconnect/visible-tab fallback, and identity-change cleanup.
+- Added full-screen CALLED overlay, gesture-enabled two-tone audio and supported vibration, local acknowledgment/recall handling, and best-effort Wake Lock status/reacquisition. Demo can exercise APIs without backend writes.
+- Prepared UNAPPLIED ticket-only publication migration 20261203170000. No hosted SQL/configuration changed this turn; intake gates remain disabled.
+- 59 automated tests pass. Actual two-client hosted Realtime, browser/mobile alert and Wake Lock tests still required; do not mark security acceptance complete. See realtime-alerts.md.

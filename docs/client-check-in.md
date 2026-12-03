@@ -5,7 +5,7 @@ Open `/demo` or use the demo link on `/`.
 - Fixed synthetic contact fields; editable category, count, analyses, and urgency.
 - Demonstration subset of poster services, reference PHP fees only. No quote or total.
 - Combined phytochemical service includes all three targets for PHP 487.50.
-- Demo ticket uses the correct W/F/P group; controls simulate waiting/called/held/received states.
+- Demo ticket uses the correct W/F/P group; controls simulate waiting/called/held/received states. Sound/vibration and Wake Lock were added subsequently; see realtime-alerts.md.
 - No Supabase client is created on the demo path, no anonymous identity is created, no browser storage writes, and no network submission is made. Refresh resets the demo.
 - The demo is not a sample-acceptance decision or a full service/matrix catalog.
 
@@ -34,8 +34,8 @@ Use only supplied sample-size and water-label/holding-time instructions. Six-hou
 - Approved complete service seeds, food/Feeds matrix restrictions, and package overlap rules. Demo services are never used as live seeds.
 - Approved privacy notice, retention, schedule/cutoff, and abuse protection.
 - Full real Auth/HTTP/mobile tests, multi-connection concurrency, recovery under network failures, and cross-device isolation.
-- Automatic Realtime updates, sound, vibration, Wake Lock, acknowledgment, queue position, and wait estimates remain future stages; current UI does not pretend those are working.
-- Manual ticket refresh is explicit; it is not background polling or guaranteed live notification.
+- Realtime revalidation, sound/vibration, Wake Lock, and acknowledgment are now implemented in code (see realtime-alerts.md); hosted publication and real-device verification remain pending. Queue position and estimates are future work.
+- Manual refresh remains available alongside prepared visible-tab Realtime/fallback synchronization. No locked/background-phone notification guarantee.
 
 ## Verification
 47 automated tests passed (embedded SQL/RLS/workflow, Auth action mocks, client validation, token storage, preparation rules, and anonymous-session boundaries). Production build, types, and lint passed. HTTP smoke checks verified `/`, `/demo`, and the protected `/staff` redirect. Interactive browser/device end-to-end testing has not been performed in this workspace.
