@@ -79,3 +79,12 @@ User authorized proceeding with development while outstanding Step 1 settings re
 - Initialized local Supabase CLI 3.5.0 configuration (local anonymous sign-in enabled). Docker/psql unavailable here; full stack and multi-connection concurrency are not verified.
 - Embedded PostgreSQL tests cover basic RLS, write denial, membership distinction, date-scoped counter increments, and numbering over 99; see database-foundation.md for limitations and remaining gates.
 - Step 3 remains in progress; no claim of complete Auth, Realtime, workflow, catalog seeding, or concurrency verification.
+
+## Hosted database and Step 4 progress
+User explicitly authorized hosted database creation. Applied foundation and secure operations migrations to DOST02-RSTL; local migration filenames match hosted versions 20261203162347 and 20261203162443.
+- All ten application tables verified RLS-enabled; one Counter, no tickets/staff seeded; database intake remains disabled.
+- Added membership-checked operating-session lifecycle, idempotent ticket creation, service validation, atomic numbering, staff actions, optimistic conflict checks, single-counter calls, and audit events.
+- Reopening retries preserve newly called tickets; explicit held/no-show requeues go to end within priority ordering.
+- Twenty embedded SQL/config tests pass. Hosted metadata/privilege verification passed; real multi-connection and Auth/Realtime device tests remain pending.
+- Step 4 remains in progress: actual Auth integration, staff provisioning, and Realtime isolation are not complete.
+- See database-deployment.md for authoritative current deployment state; earlier unapplied-foundation notes are historical.

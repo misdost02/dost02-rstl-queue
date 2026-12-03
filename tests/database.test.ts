@@ -12,7 +12,8 @@ beforeAll(async () => {
     create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
     grant usage on schema auth to authenticated;
     grant execute on all functions in schema auth to authenticated;`);
-  await db.exec(readFileSync('supabase/migrations/20261203000100_queue_foundation.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/migrations/20261203162347_queue_foundation.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/migrations/20261203162443_secure_queue_operations.sql', 'utf8'));
   await db.exec(`insert into auth.users values ('${clientA}'),('${clientB}'),('${staff}');
     insert into public.staff_members(user_id,role) values ('${staff}','RECEPTIONIST');
     insert into public.intake_tickets(ticket_prefix,ticket_sequence,client_user_id,session_token,source,client_name,contact_phone,sample_category)
@@ -54,5 +55,107 @@ describe('database foundation (embedded PostgreSQL, synthetic Auth)', () => {
   });
   it('denies clients internal counter allocation', async () => {
     await expect(asUser(clientA, "select queue_private.next_ticket_sequence('2026-12-03','W')")).rejects.toThrow(/permission denied/);
+  });
+});
+
+const newClient = '44444444-4444-4444-8444-444444444444';
+const serviceId = '55555555-5555-4555-8555-555555555555';
+const requestId = '66666666-6666-4666-8666-666666666666';
+async function identity(id: string, anonymous: boolean) {
+  await db.exec(`set local role authenticated; select set_config('request.jwt.claim.sub','${id}',true); select set_config('request.jwt.claims','{"is_anonymous":${anonymous}}',true);`);
+}
+async function scenario(fn: () => Promise<void>, enabled = true) {
+  await db.exec(`begin;
+    insert into auth.users values ('${newClient}');
+    insert into public.analysis_services(id,code,name,family,active) values ('${serviceId}','TEST_ONLY','Synthetic test','MICROBIOLOGICAL',true);
+    insert into public.service_categories values ('${serviceId}','POTABLE_WATER');
+    update queue_private.queue_control set intake_enabled=${enabled};`);
+  try { await fn(); } finally { await db.exec('rollback'); }
+}
+async function openSession(request = requestId) {
+  await identity(staff, false);
+  const r = await db.query<{ id: string }>(`select public.open_queue_session('${request}') as id`);
+  return r.rows[0].id;
+}
+const createSql = (request = requestId, category = 'POTABLE_WATER', assisted = false, phone: string | null = '09000000000') =>
+  `select * from public.create_intake_ticket('${request}','Synthetic Client',null,${phone ? `'${phone}'` : 'null'},'${category}',2,array['${serviceId}']::uuid[],true,${assisted})`;
+type Ticket = { id: string; row_version: number; status: string; is_rush: boolean; queue_entered_at: string; called_at: string | null; client_user_id: string | null; contact_phone: string | null; ticket_number: string; };
+async function action(t: Ticket, name: string, note = 'Synthetic test reason') {
+  return (await db.query<Ticket>(`select * from public.staff_ticket_action('${t.id}',${t.row_version},'${name}','${note}')`)).rows[0];
+}
+describe('secure workflow RPCs', () => {
+  it('keeps database intake closed by default', async () => {
+    await scenario(async () => {
+      await openSession(); await identity(newClient, true);
+      await expect(db.query(createSql())).rejects.toThrow(/Intake is closed/);
+    }, false);
+  });
+  it('creates an owned ticket idempotently and does not auto-approve urgency', async () => {
+    await scenario(async () => {
+      await openSession(); await identity(newClient, true);
+      const first = (await db.query<Ticket>(createSql())).rows[0];
+      const retry = (await db.query<Ticket>(createSql())).rows[0];
+      expect(retry.id).toBe(first.id); expect(first.is_rush).toBe(false);
+      expect(first.client_user_id).toBe(newClient);
+    });
+  });
+  it('rejects service/category mismatches', async () => {
+    await scenario(async () => { await openSession(); await identity(newClient,true);
+      await expect(db.query(createSql(requestId,'FEEDS'))).rejects.toThrow(/unavailable/);
+    });
+  });
+  it('denies a client staff-assisted creation', async () => {
+    await scenario(async () => { await openSession(); await identity(newClient,true);
+      await expect(db.query(createSql(requestId,'POTABLE_WATER',true,null))).rejects.toThrow(/Staff access/);
+    });
+  });
+  it('allows staff-assisted tickets with no fabricated phone or client identity', async () => {
+    await scenario(async () => { await openSession();
+      const t=(await db.query<Ticket>(createSql(requestId,'POTABLE_WATER',true,null))).rows[0];
+      expect(t.contact_phone).toBe(null); expect(t.client_user_id).toBe(null);
+    });
+  });
+  it('calls, recalls, approves priority, and receives with audited version changes', async () => {
+    await scenario(async () => { await openSession(); await identity(newClient,true);
+      let t=(await db.query<Ticket>(createSql())).rows[0]; await identity(staff,false);
+      t=await action(t,'APPROVE_PRIORITY'); expect(t.is_rush).toBe(true);
+      t=await action(t,'CALL'); expect(t.status).toBe('CALLED');
+      const version=t.row_version; t=await action(t,'RECALL'); expect(t.row_version).toBe(version+1);
+      t=await action(t,'RECEIVE'); expect(t.status).toBe('RECEIVED');
+      expect((await db.query(`select id from public.ticket_events where ticket_id='${t.id}'`)).rows).toHaveLength(5);
+    });
+  });
+  it('rejects stale staff actions', async () => {
+    await scenario(async () => { await openSession(); await identity(newClient,true);
+      const t=(await db.query<Ticket>(createSql())).rows[0]; await identity(staff,false);
+      await action(t,'CALL'); await expect(action(t,'HOLD')).rejects.toThrow(/changed/);
+    });
+  });
+  it('permits only one called ticket at the single Counter', async () => {
+    await scenario(async () => { await openSession(); await identity(newClient,true);
+      const t=(await db.query<Ticket>(createSql())).rows[0]; await identity(staff,false);
+      const b=(await db.query<Ticket>(createSql('77777777-7777-4777-8777-777777777777','POTABLE_WATER',true,null))).rows[0];
+      await action(t,'CALL'); await expect(action(b,'CALL')).rejects.toThrow(/already has/);
+    });
+  });
+  it('requeues held tickets at a new queue timestamp while preserving label', async () => {
+    await scenario(async () => { await openSession(); await identity(newClient,true);
+      let t=(await db.query<Ticket>(createSql())).rows[0]; const label=t.ticket_number, entered=t.queue_entered_at;
+      await identity(staff,false); t=await action(t,'HOLD'); t=await action(t,'REQUEUE');
+      expect(t.status).toBe('WAITING'); expect(t.ticket_number).toBe(label);
+      expect(new Date(t.queue_entered_at).getTime()).toBeGreaterThanOrEqual(new Date(entered).getTime());
+    });
+  });
+  it('reopening resets prior calls once, preserves position/history, and retries do not reset fresh calls', async () => {
+    await scenario(async () => { const firstSession=await openSession(); await identity(newClient,true);
+      let t=(await db.query<Ticket>(createSql())).rows[0]; const entered=t.queue_entered_at;
+      await identity(staff,false); t=await action(t,'CALL');
+      await db.query(`select public.close_queue_session('${firstSession}')`);
+      const openingRequest='88888888-8888-4888-8888-888888888888'; await openSession(openingRequest);
+      t=(await db.query<Ticket>(`select * from public.intake_tickets where id='${t.id}'`)).rows[0];
+      expect(t.status).toBe('WAITING'); expect(t.queue_entered_at).toEqual(entered); expect(t.called_at).not.toBe(null);
+      t=await action(t,'CALL'); await openSession(openingRequest);
+      expect((await db.query<Ticket>(`select * from public.intake_tickets where id='${t.id}'`)).rows[0].status).toBe('CALLED');
+    });
   });
 });

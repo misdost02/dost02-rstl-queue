@@ -10,8 +10,8 @@ Inspection returned:
 
 Scope: metadata only; no client records or Auth credentials were read. This is not a claim that all system/custom schemas are empty. Auth configuration has not been inspected or changed.
 
-## Prepared migration — NOT applied to hosted project
-`supabase/migrations/20261203000100_queue_foundation.sql`
+## Foundation migration — applied after subsequent user authorization
+`supabase/migrations/20261203162347_queue_foundation.sql`
 - Six sample categories; W/F/P numbering, including Feeds in F.
 - Staff membership, Counter, service/category catalogs, ticket requests, ticket events.
 - Independent client urgency declaration and approved priority fields.
@@ -37,14 +37,17 @@ Use the local API URL/publishable key in .env.local. Never commit status output 
 
 This sandbox has neither Docker nor psql installed. Full local stack startup/reset was NOT run. PGlite executes the migration in embedded PostgreSQL with a minimal synthetic auth schema/roles and exercises RLS in `npm test`. It does not emulate Auth HTTP services, PostgREST, WebSockets, or multiple database connections.
 
-## Remaining gates before hosted application
+## Remaining integration/release gates
 1. Run the full local Supabase reset above, checking actual default grants and Auth JWT behavior.
 2. Implement and test permission-checked atomic creation/workflow RPCs in Step 4. Keep all mutation endpoints disabled until then.
 3. Test two or more independent PostgreSQL connections allocating the same date/prefix concurrently. Assert unique sequence values and no duplicates; do not mistake serial embedded tests for concurrency proof.
 4. Test creation idempotency, invalid inputs, two-staff conflicts, status transitions, approved urgency, and reopening session boundaries.
 5. Enable Realtime selectively and test owner/staff subscription isolation and reconnect state reconciliation.
 6. Approve matrix/package seed rules and load the reviewed service catalog.
-7. Review SQL and take an appropriate backup/checkpoint before applying to the hosted project through a recorded migration.
+7. The user subsequently authorized hosted creation; foundation and workflow migrations were applied to the previously empty checked schemas. See database-deployment.md for current status. Review and back up appropriately before future production changes.
 
 ## Explicit limitations
 Foundation constraints are not a complete workflow implementation: server-controlled timestamps, audit insertion, service compatibility, idempotent ticket creation, active-ticket limits, session reopening, and rate limiting still require later RPC/application work. Do not allow direct writes to work around missing functions. Privacy approval and operating schedule remain production gates.
+
+## Superseding status
+The foundation-only limitations above describe the first migration. The subsequent secure_queue_operations migration now provides controlled creation and staff transitions, optimistic version checks, call/recall, approved priority, and operating-session lifecycle. Auth HTTP integration, actual multi-connection concurrency tests, Realtime isolation, service seeding/package rules, rate limiting, and release approvals remain pending.
