@@ -46,3 +46,6 @@ See [Realtime and device-alert implementation and verification gates](docs/realt
 
 ## Reception console
 Protected staff workspace now includes separate paginated queue sections, requested-analysis details, elapsed timers, Realtime-triggered refresh with polling fallback, and staff-assisted creation. See [console setup/status and acceptance checklist](docs/staff-console.md). Hosted intake remains disabled; no credentials or staff accounts are auto-provisioned.
+
+## Private wait estimates
+Digital tickets now have owner-only position/estimate integration; `/demo` shows explicitly illustrative values. See [calculation, privacy boundaries, and deployment status](docs/queue-estimates.md). The estimate RPC migration remains unapplied remotely; no real queue data is fabricated as a fallback.

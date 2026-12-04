@@ -34,7 +34,7 @@ Use only supplied sample-size and water-label/holding-time instructions. Six-hou
 - Approved complete service seeds, food/Feeds matrix restrictions, and package overlap rules. Demo services are never used as live seeds.
 - Approved privacy notice, retention, schedule/cutoff, and abuse protection.
 - Full real Auth/HTTP/mobile tests, multi-connection concurrency, recovery under network failures, and cross-device isolation.
-- Realtime revalidation, sound/vibration, Wake Lock, and acknowledgment are now implemented in code (see realtime-alerts.md); hosted publication and real-device verification remain pending. Queue position and estimates are future work.
+- Realtime revalidation, sound/vibration, Wake Lock, and acknowledgment are now implemented in code (see realtime-alerts.md); hosted publication and real-device verification remain pending. Private queue position and heuristic estimates were subsequently implemented; see queue-estimates.md. Their hosted migration remains pending.
 - Manual refresh remains available alongside prepared visible-tab Realtime/fallback synchronization. No locked/background-phone notification guarantee.
 
 ## Verification

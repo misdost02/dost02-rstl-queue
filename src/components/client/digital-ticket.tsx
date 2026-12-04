@@ -1,4 +1,5 @@
 'use client';
+import { QueueEstimatePanel } from './queue-estimate';
 import { useTicketAlerts } from '@/hooks/use-ticket-alerts';
 import { useScreenAwake } from '@/hooks/use-screen-awake';
 import type { LiveStatus } from '@/hooks/use-private-ticket';
@@ -21,8 +22,9 @@ export function DigitalTicket({ ticket, services, demo, liveStatus, refresh, new
       {called?<h3 className="text-3xl font-bold">PROCEED TO INTAKE: Counter</h3>:<h3 className="text-xl font-bold">{ticket.status==='WAITING'?'You’re on the intake list':ticket.status==='HOLD'?'Your ticket is on hold':ticket.status==='RECEIVED'?'Your samples have been received':'Please speak with reception staff'}</h3>}
       {ticket.status==='HOLD'&&<p className="mt-2 text-sm">Staff will advise you about the next steps. Returning from hold places your ticket at the end of the queue under the priority rules.</p>}
       {ticket.status==='NO_SHOW'&&<p className="mt-2 text-sm">You were marked no-show. Staff can return your ticket to the queue; please ask before starting a new visit.</p>}
-      {ticket.status==='WAITING'&&<p className="mt-2 text-sm">Keep this ticket open and listen for your number. Queue position and wait estimates are not available yet.</p>}
+      {ticket.status==='WAITING'&&<p className="mt-2 text-sm">Keep this ticket open and listen for your number. Your position can change after staff review urgent samples.</p>}
     </div>
+    <QueueEstimatePanel ticket={ticket} demo={demo}/>
     <div className={`mt-6 border-t pt-5 text-sm ${called?'border-emerald-400':'border-slate-100'}`}><p className="font-bold">{label} · {ticket.sample_count} sample{ticket.sample_count===1?'':'s'}</p>{services.length>0&&<ul className="mt-3 list-disc space-y-1 pl-5">{services.map(s=><li key={s.id}>{s.name}</li>)}</ul>}{ticket.urgency_declared&&<p className="mt-3">{ticket.is_rush?'Staff-approved priority':'Urgency declared — subject to staff review'}</p>}</div>
     {!called&&!terminal&&<div className="mt-6"><h3 className="font-bold">Preparation reminders</h3><ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed">{reminders.map(r=><li key={r}>{r}</li>)}</ul></div>}
     <div className="mt-6 space-y-3 border-t border-current/20 pt-5">

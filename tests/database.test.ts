@@ -14,6 +14,7 @@ beforeAll(async () => {
     grant execute on all functions in schema auth to authenticated;`);
   await db.exec(readFileSync('supabase/migrations/20261203162347_queue_foundation.sql', 'utf8'));
   await db.exec(readFileSync('supabase/migrations/20261203162443_secure_queue_operations.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/migrations/20261204000100_private_queue_estimate.sql', 'utf8'));
   await db.exec(`insert into auth.users values ('${clientA}'),('${clientB}'),('${staff}');
     insert into public.staff_members(user_id,role) values ('${staff}','RECEPTIONIST');
     insert into public.intake_tickets(ticket_prefix,ticket_sequence,client_user_id,session_token,source,client_name,contact_phone,sample_category)
@@ -158,4 +159,30 @@ describe('secure workflow RPCs', () => {
       expect((await db.query<Ticket>(`select * from public.intake_tickets where id='${t.id}'`)).rows[0].status).toBe('CALLED');
     });
   });
+});
+
+type Estimate={ticket_id:string;ticket_version:number;queue_position:number|null;tickets_ahead:number|null;estimated_wait_minutes:number|null;session_open:boolean};
+async function estimateFixture(fn:(ids:string[])=>Promise<void>){
+  await db.exec(`begin;
+    insert into auth.users values ('${newClient}');
+    update public.intake_tickets set status='NO_SHOW';
+    insert into public.intake_tickets(id,ticket_prefix,ticket_sequence,source,created_by_staff,client_name,sample_category,sample_count,queue_entered_at)
+      values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1','W',10,'STAFF_ASSISTED','${staff}','Synthetic ahead','POTABLE_WATER',3,'2026-12-01T00:00:00Z'),
+      ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2','F',10,'STAFF_ASSISTED','${staff}','Synthetic behind','FEEDS',1,'2026-12-03T00:00:00Z');
+    insert into public.intake_tickets(id,ticket_prefix,ticket_sequence,source,session_token,client_user_id,client_name,contact_phone,sample_category,sample_count,queue_entered_at)
+      values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3','W',11,'SELF_SERVICE',gen_random_uuid(),'${newClient}','Synthetic owner','09000000000','WASTEWATER',1,'2026-12-02T00:00:00Z');`);
+  try{await fn(['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3']);}finally{await db.exec('rollback');}
+}
+async function getEstimate(id:string){return (await db.query<Estimate>(`select * from public.get_my_queue_estimate('${id}')`)).rows[0];}
+describe('private queue estimate SQL',()=>{
+  it('returns only own aggregates, includes carryovers, weights extra samples',async()=>{await estimateFixture(async ids=>{await openSession();await identity(newClient,true);const e=await getEstimate(ids[2]);expect(e.queue_position).toBe(2);expect(e.tickets_ahead).toBe(1);expect(e.estimated_wait_minutes).toBe(6);expect(Object.keys(e).sort()).toEqual(['calculated_at','estimated_wait_minutes','queue_position','session_open','ticket_id','ticket_status','ticket_version','tickets_ahead']);});});
+  it('does not expose another owner or staff-assisted ticket',async()=>{await estimateFixture(async ids=>{await identity(newClient,true);await expect(getEstimate(ids[0])).rejects.toThrow('Ticket unavailable');});});
+  it('denies unauthenticated RPC execution',async()=>{await db.exec('begin;set local role anon');try{await expect(getEstimate('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa3')).rejects.toThrow(/permission denied/);}finally{await db.exec('rollback');}});
+  it('does not estimate closed hours but preserves position',async()=>{await estimateFixture(async ids=>{await identity(newClient,true);const e=await getEstimate(ids[2]);expect(e.session_open).toBe(false);expect(e.queue_position).toBe(2);expect(e.estimated_wait_minutes).toBe(null);});});
+  it('orders approved urgency ahead but does not prioritize mere declarations',async()=>{await estimateFixture(async ids=>{await db.exec(`update public.intake_tickets set urgency_declared=true where id='${ids[1]}'`);await identity(newClient,true);expect((await getEstimate(ids[2])).queue_position).toBe(2);await db.exec('reset role');await db.exec(`update public.intake_tickets set is_rush=true,priority_approved_by='${staff}',priority_approved_at=now() where id='${ids[1]}'`);await identity(newClient,true);expect((await getEstimate(ids[2])).queue_position).toBe(3);});});
+  it('includes called work, excludes held/no-show, and respects end-of-queue reentry',async()=>{await estimateFixture(async ids=>{const session=await openSession();await db.exec('reset role');await db.exec(`update public.intake_tickets set status='CALLED',called_at=now(),called_session_id='${session}',assigned_bay=(select id from public.intake_bays limit 1) where id='${ids[0]}'`);await identity(newClient,true);let e=await getEstimate(ids[2]);expect(e.queue_position).toBe(1);expect(e.estimated_wait_minutes).toBe(6);await db.exec('reset role');await db.exec(`update public.intake_tickets set status='HOLD' where id='${ids[0]}'`);await identity(newClient,true);expect((await getEstimate(ids[2])).estimated_wait_minutes).toBe(0);await db.exec('reset role');await db.exec(`update public.intake_tickets set status='WAITING',queue_entered_at='2026-12-04T00:00:00Z' where id='${ids[0]}'`);await identity(newClient,true);e=await getEstimate(ids[2]);expect(e.tickets_ahead).toBe(0);});});
+  it('uses ID as deterministic tie-breaker and excludes self service time',async()=>{await estimateFixture(async ids=>{await openSession();await db.exec('reset role');await db.exec(`update public.intake_tickets set queue_entered_at='2026-12-02T00:00:00Z' where id in ('${ids[0]}','${ids[1]}')`);await identity(newClient,true);const e=await getEstimate(ids[2]);expect(e.queue_position).toBe(3);expect(e.estimated_wait_minutes).toBe(10);});});
+  it('places an approved-priority owner ahead of ordinary arrivals',async()=>{await estimateFixture(async ids=>{await openSession();await db.exec('reset role');await db.exec(`update public.intake_tickets set is_rush=true,priority_approved_by='${staff}',priority_approved_at=now() where id='${ids[2]}'`);await identity(newClient,true);expect(await getEstimate(ids[2])).toMatchObject({queue_position:1,tickets_ahead:0,estimated_wait_minutes:0});});});
+  it('returns zero for own called ticket only while session is open',async()=>{await estimateFixture(async ids=>{const session=await openSession();await db.exec('reset role');await db.exec(`update public.intake_tickets set status='CALLED',called_at=now(),called_session_id='${session}',assigned_bay=(select id from public.intake_bays limit 1) where id='${ids[2]}'`);await identity(newClient,true);expect(await getEstimate(ids[2])).toMatchObject({queue_position:null,estimated_wait_minutes:0});await identity(staff,false);await db.query(`select public.close_queue_session('${session}')`);await identity(newClient,true);expect((await getEstimate(ids[2])).estimated_wait_minutes).toBe(null);});});
+  it('returns no waiting position for held or completed tickets',async()=>{await estimateFixture(async ids=>{await db.exec(`update public.intake_tickets set status='HOLD' where id='${ids[2]}'`);await identity(newClient,true);const e=await getEstimate(ids[2]);expect(e.queue_position).toBe(null);expect(e.estimated_wait_minutes).toBe(null);});});
 });

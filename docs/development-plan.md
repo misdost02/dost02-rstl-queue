@@ -115,3 +115,10 @@ User explicitly authorized hosted database creation. Applied foundation and secu
 - Added assisted intake form and authorized creation action: optional contact phone, active category-mapped services, retry-stable request ID during open form, no fake client identity or automatic urgency approval.
 - No hosted changes or release-gate enablement. Operating-session controls, catalog seeds, environment configuration, and actual Auth/two-staff/Realtime tests still pending.
 - 70 automated tests, build, types, and lint pass. See staff-console.md for implementation limits and acceptance checklist.
+
+## Step 8 — private queue estimates
+- Added owner-only SQL aggregate RPC, matching approved priority/queue-entry/ID ordering across all carryover dates. Includes single Counter workload and sample-weighted clients ahead; excludes held/no-show/completed tickets.
+- Closed operating sessions retain position but show no minutes; no schedule assumptions. Initial heuristic is explicit, not a service appointment or test-result turnaround promise.
+- Client panel polls only its aggregate result with verified anonymous identity, version/status matching, error clearing and 90s expiration. Demo clearly labels illustrative values.
+- Migration 20261204000100 is prepared/UNAPPLIED remotely. No hosted changes or intake enablement.
+- See queue-estimates.md for limits and verification. Next planned feature is aggregate-only daily operations digest.
