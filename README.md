@@ -52,3 +52,6 @@ Digital tickets now have owner-only position/estimate integration; `/demo` shows
 
 ## Daily operations digest
 Staff dashboard includes a Generate End-of-Day Report dialog backed by staff-only aggregates and optional server-only AI. AI is off by default and has a deterministic fallback. The digest migration is prepared but not deployed. See [metrics definitions, setup and verification limits](docs/daily-digest.md).
+
+## Security and acceptance verification
+Run `npm run verify` (Node 22.17+, non-root Linux x64) for lint, types, 101 unit/SQL tests, 12 isolated real-PostgreSQL concurrency scenarios, build and 4 mobile Chromium browser tests. Then run `npm audit --audit-level=moderate`. No hosted connection is accepted by the concurrency runner. See [evidence and remaining release gates](docs/acceptance-verification.md); passing local tests is **not** hosted Auth/Realtime or physical-device sign-off.

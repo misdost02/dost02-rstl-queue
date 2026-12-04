@@ -7,3 +7,7 @@ coverage/
 !.env.example
 *.tsbuildinfo
 .DS_Store
+# Disposable verification artifacts (never commit databases, browser binaries or traces)
+.verification/
+playwright-report/
+test-results/

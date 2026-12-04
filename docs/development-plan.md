@@ -129,3 +129,10 @@ User explicitly authorized hosted database creation. Applied foundation and secu
 - Migration 20261204000200 is UNAPPLIED remotely; no hosted settings/keys/PII or live AI calls changed/made. AI is off by default and needs approved key/model plus processing review.
 - 101 automated tests and lint/types/build pass. Provider tests are mocked; actual hosted HTTP/Auth/provider verification remains pending. See daily-digest.md.
 - Next roadmap stage: security/concurrency and end-to-end acceptance verification, including resolving environment/deployment gaps rather than treating implemented code as live production.
+
+## Step 10 — verification progress (not production sign-off)
+- Added isolated PostgreSQL 17.12 multi-connection runner: 12 scenarios pass, including 16 simultaneous check-ins, 12 creation retries, two distinct staff conflicts, one-Counter races, reopening idempotency, SQL-role privacy, and digest cooldown.
+- Added mobile Chromium Playwright acceptance suite: 4 tests pass covering disabled intake/staff guard, no-write demo, alert acknowledgment/recall and instrumented Wake Lock/vibration cleanup, plus digest origin/config checks.
+- npm run verify and CI now include tests/concurrency/build/browser; dependency audit reports zero vulnerabilities. Vitest remains 101 passing tests.
+- No hosted or physical-device tests performed and no production settings changed. Auth claims in SQL harness and device vibration/Wake Lock in browser tests are synthetic.
+- Step 10 remains IN PROGRESS; see acceptance-verification.md for explicit pass/pending matrix and blocking release gates.

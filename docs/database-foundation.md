@@ -51,3 +51,6 @@ Foundation constraints are not a complete workflow implementation: server-contro
 
 ## Superseding status
 The foundation-only limitations above describe the first migration. The subsequent secure_queue_operations migration now provides controlled creation and staff transitions, optimistic version checks, call/recall, approved priority, and operating-session lifecycle. Auth HTTP integration, actual multi-connection concurrency tests, Realtime isolation, service seeding/package rules, rate limiting, and release approvals remain pending.
+
+## Later verification evidence
+The subsequent verification stage added a disposable real PostgreSQL 17.12 server via npm-packaged binaries, without Docker. All current migrations and 12 multi-connection scenarios pass there. This supersedes the earlier lack of actual PostgreSQL concurrency evidence, but does not substitute for full Supabase Auth/PostgREST/Realtime testing. See acceptance-verification.md.
