@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:concurrency": "node scripts/verify-concurrency.mjs",
     "test:e2e": "playwright test",
-    "verify": "npm run lint && npm run typecheck && npm test && npm run test:concurrency && npm run build && npm run test:e2e"
+    "verify": "npm run lint && npm run typecheck && npm test && npm run test:concurrency && npm run build && npm run test:e2e",
+    "test:hosted": "node --env-file-if-exists=.env.hosted.local scripts/verify-hosted.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.8.0",

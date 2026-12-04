@@ -67,7 +67,11 @@ async function identity(id: string, anonymous: boolean) {
   await db.exec(`set local role authenticated; select set_config('request.jwt.claim.sub','${id}',true); select set_config('request.jwt.claims','{"is_anonymous":${anonymous}}',true);`);
 }
 async function scenario(fn: () => Promise<void>, enabled = true) {
+  // Isolate directly numbered foundation fixtures from today's RPC allocator.
+  // Both deletes are local-test-only and rolled back with the scenario.
   await db.exec(`begin;
+    delete from public.intake_tickets;
+    delete from queue_private.queue_counters;
     insert into auth.users values ('${newClient}');
     insert into public.analysis_services(id,code,name,family,active) values ('${serviceId}','TEST_ONLY','Synthetic test','MICROBIOLOGICAL',true);
     insert into public.service_categories values ('${serviceId}','POTABLE_WATER');

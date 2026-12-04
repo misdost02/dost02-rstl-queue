@@ -63,3 +63,15 @@ Use an approved isolated Supabase test environment and synthetic identities; nev
 
 ## Release decision
 Do not mark roadmap Steps 10/11 complete or enable live intake based on local tests alone. Current automated evidence reduces database race risk and confirms the synthetic UI lifecycle; the hosted Auth/Realtime and physical-device gates above remain blocking release evidence. See docs/database-deployment.md for actually deployed SQL, not merely repository migration files.
+
+## Operator-run deployed checks
+
+`npm run test:hosted` is now available for a trusted computer with access to the
+Vercel/Supabase endpoints. See [hosted-test-runner.md](hosted-test-runner.md).
+It is deliberately excluded from CI/default verify: staff credentials and explicit
+consent to create two anonymous Auth identities must be supplied locally. It never
+opens intake or creates tickets. Reports and credentials remain ignored by Git.
+Only the no-approval fail-closed path was executed here; no hosted PASS is claimed.
+Syntax check, lint, TypeScript, build and all 101 tests pass after these changes.
+A date-sensitive fixture collision found during validation was fixed by isolating
+foundation ticket/counter rows within each rolled-back local workflow scenario.
