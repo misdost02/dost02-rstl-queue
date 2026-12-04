@@ -49,3 +49,6 @@ Protected staff workspace now includes separate paginated queue sections, reques
 
 ## Private wait estimates
 Digital tickets now have owner-only position/estimate integration; `/demo` shows explicitly illustrative values. See [calculation, privacy boundaries, and deployment status](docs/queue-estimates.md). The estimate RPC migration remains unapplied remotely; no real queue data is fabricated as a fallback.
+
+## Daily operations digest
+Staff dashboard includes a Generate End-of-Day Report dialog backed by staff-only aggregates and optional server-only AI. AI is off by default and has a deterministic fallback. The digest migration is prepared but not deployed. See [metrics definitions, setup and verification limits](docs/daily-digest.md).

@@ -122,3 +122,10 @@ User explicitly authorized hosted database creation. Applied foundation and secu
 - Client panel polls only its aggregate result with verified anonymous identity, version/status matching, error clearing and 90s expiration. Demo clearly labels illustrative values.
 - Migration 20261204000100 is prepared/UNAPPLIED remotely. No hosted changes or intake enablement.
 - See queue-estimates.md for limits and verification. Next planned feature is aggregate-only daily operations digest.
+
+## Step 9 — aggregate daily operations digest
+- Added staff-only same-origin POST endpoint, SQL-calculated Manila daily metrics, explicit numeric allowlist, distributed per-staff cooldown, and optional server-only OpenAI 3-bullet summary with deterministic fallback.
+- Added staff report dialog with source/definitions, metrics, and category breakdown. No names/contact details/companies/ticket tokens sent to AI; no reports persisted.
+- Migration 20261204000200 is UNAPPLIED remotely; no hosted settings/keys/PII or live AI calls changed/made. AI is off by default and needs approved key/model plus processing review.
+- 101 automated tests and lint/types/build pass. Provider tests are mocked; actual hosted HTTP/Auth/provider verification remains pending. See daily-digest.md.
+- Next roadmap stage: security/concurrency and end-to-end acceptance verification, including resolving environment/deployment gaps rather than treating implemented code as live production.

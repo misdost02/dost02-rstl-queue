@@ -15,6 +15,7 @@ beforeAll(async () => {
   await db.exec(readFileSync('supabase/migrations/20261203162347_queue_foundation.sql', 'utf8'));
   await db.exec(readFileSync('supabase/migrations/20261203162443_secure_queue_operations.sql', 'utf8'));
   await db.exec(readFileSync('supabase/migrations/20261204000100_private_queue_estimate.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/migrations/20261204000200_daily_digest.sql', 'utf8'));
   await db.exec(`insert into auth.users values ('${clientA}'),('${clientB}'),('${staff}');
     insert into public.staff_members(user_id,role) values ('${staff}','RECEPTIONIST');
     insert into public.intake_tickets(ticket_prefix,ticket_sequence,client_user_id,session_token,source,client_name,contact_phone,sample_category)
@@ -185,4 +186,31 @@ describe('private queue estimate SQL',()=>{
   it('places an approved-priority owner ahead of ordinary arrivals',async()=>{await estimateFixture(async ids=>{await openSession();await db.exec('reset role');await db.exec(`update public.intake_tickets set is_rush=true,priority_approved_by='${staff}',priority_approved_at=now() where id='${ids[2]}'`);await identity(newClient,true);expect(await getEstimate(ids[2])).toMatchObject({queue_position:1,tickets_ahead:0,estimated_wait_minutes:0});});});
   it('returns zero for own called ticket only while session is open',async()=>{await estimateFixture(async ids=>{const session=await openSession();await db.exec('reset role');await db.exec(`update public.intake_tickets set status='CALLED',called_at=now(),called_session_id='${session}',assigned_bay=(select id from public.intake_bays limit 1) where id='${ids[2]}'`);await identity(newClient,true);expect(await getEstimate(ids[2])).toMatchObject({queue_position:null,estimated_wait_minutes:0});await identity(staff,false);await db.query(`select public.close_queue_session('${session}')`);await identity(newClient,true);expect((await getEstimate(ids[2])).estimated_wait_minutes).toBe(null);});});
   it('returns no waiting position for held or completed tickets',async()=>{await estimateFixture(async ids=>{await db.exec(`update public.intake_tickets set status='HOLD' where id='${ids[2]}'`);await identity(newClient,true);const e=await getEstimate(ids[2]);expect(e.queue_position).toBe(null);expect(e.estimated_wait_minutes).toBe(null);});});
+});
+
+describe('staff-only daily digest SQL',()=>{
+  it('denies client access even through a security-definer aggregate',async()=>{await expect(asUser(clientA,'select public.get_daily_digest_metrics()')).rejects.toThrow(/Staff access/);});
+  it('denies unauthenticated execution',async()=>{await db.exec('begin;set local role anon');try{await expect(db.query('select public.get_daily_digest_metrics()')).rejects.toThrow(/permission denied/);}finally{await db.exec('rollback');}});
+  it('calculates Manila boundaries, receipts/carryovers, first-call wait and current status counts',async()=>{
+    await db.exec(`begin;
+      -- Exclude existing fixtures from this day's arrivals.
+      update public.intake_tickets set created_at='2000-01-01T00:00:00Z';
+      insert into public.intake_tickets(id,ticket_prefix,ticket_sequence,source,created_by_staff,client_name,sample_category,sample_count,status,created_at,completed_at)
+      values
+      ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1','P',101,'STAFF_ASSISTED','${staff}','Synthetic PII must not leave SQL','PLANT_EXTRACT',2,'RECEIVED',
+        ((now() at time zone 'Asia/Manila')::date::timestamp at time zone 'Asia/Manila')+interval '1 hour',
+        ((now() at time zone 'Asia/Manila')::date::timestamp at time zone 'Asia/Manila')+interval '2 hours'),
+      ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2','F',102,'STAFF_ASSISTED','${staff}','Synthetic carryover','FEEDS',3,'RECEIVED',
+        ((now() at time zone 'Asia/Manila')::date::timestamp at time zone 'Asia/Manila')-interval '1 second',
+        ((now() at time zone 'Asia/Manila')::date::timestamp at time zone 'Asia/Manila')+interval '2 hours'),
+      ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb3','W',103,'STAFF_ASSISTED','${staff}','Synthetic no-show','POTABLE_WATER',1,'NO_SHOW',
+        ((now() at time zone 'Asia/Manila')::date::timestamp at time zone 'Asia/Manila')+interval '1 hour',null);
+      insert into public.ticket_events(ticket_id,event_type,created_at) select 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1','CALL',created_at+interval '10 minutes' from public.intake_tickets where id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1';
+      insert into public.ticket_events(ticket_id,event_type,created_at) select 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1','RECALL',created_at+interval '20 minutes' from public.intake_tickets where id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1';`);
+    try{await identity(staff,false);const {rows}=await db.query<{m:Record<string,unknown>}>('select public.get_daily_digest_metrics() as m');const m=rows[0].m;
+      expect(m).toMatchObject({checked_in_clients:2,received_clients:2,received_samples:5,average_wait_minutes:10,median_wait_minutes:10,wait_observations:1,no_show_clients:1,peak_check_in_hours:[1],peak_hour_clients:2});
+      expect(m.category_check_ins).toMatchObject({PLANT_EXTRACT:1,POTABLE_WATER:1,FEEDS:0});expect(JSON.stringify(m)).not.toMatch(/Synthetic|bbbbbbbb|client_name|session_token|contact_phone/);
+    }finally{await db.exec('rollback');}
+  });
+  it('enforces a transactional per-staff cooldown',async()=>{await db.exec('begin');try{await identity(staff,false);await db.query('select public.get_daily_digest_metrics()');await expect(db.query('select public.get_daily_digest_metrics()')).rejects.toThrow(/cooldown/);}finally{await db.exec('rollback');}});
 });

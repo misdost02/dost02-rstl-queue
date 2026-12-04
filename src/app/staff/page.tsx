@@ -5,6 +5,7 @@ import { signOut } from './actions';
 import { TicketActions } from '@/components/staff/ticket-actions';
 import { WaitTimer } from '@/components/staff/wait-timer';
 import { LiveRefresh } from '@/components/staff/live-refresh';
+import { DailyDigest } from '@/components/staff/daily-digest';
 import { AssistedCheckIn } from '@/components/staff/assisted-check-in';
 import { sampleCategories } from '@/lib/config';
 import { pageNumber, queueSections } from '@/lib/staff/queue';
@@ -25,6 +26,7 @@ export default async function StaffPage({searchParams}:{searchParams:Promise<Rec
   return <div className="mx-auto max-w-6xl px-5 py-8"><header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-6"><div className="flex items-center gap-3"><FlaskConical className="text-teal-700" aria-hidden="true"/><div><p className="text-xs font-bold tracking-widest text-teal-800">DOST REGION II · RSTL</p><h1 className="mt-1 text-2xl font-bold">Reception workspace</h1></div></div><form action={signOut}><button className="min-h-11 rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold">Sign out</button></form></header>
     <main id="main" className="py-8"><div className="mb-6 flex flex-wrap items-center justify-between gap-3"><p className="flex items-center gap-2 text-sm text-slate-600"><ShieldCheck size={18} aria-hidden="true"/>Approved {membership.role.toLowerCase()} · Counter</p><LiveRefresh/></div>
       <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm leading-relaxed text-amber-950"><strong>Release gates remain in effect.</strong> Public check-in is disabled. Assisted creation requires enabled database intake, approved services, and an open operating session. Hosted Realtime publication is pending; timed refresh remains available.</div>
+      <DailyDigest/>
       {catalogError?<p role="alert" className="mb-6 rounded-xl bg-red-50 p-4 text-red-900">Analysis catalog unavailable. Assisted creation is hidden until it loads successfully.</p>:<AssistedCheckIn services={services}/>}
       <nav aria-label="Queue sections" className="mb-8 flex flex-wrap gap-3">{sections.map(s=><a href={`#${s.status}`} key={s.status} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold">{s.label} <span className="ml-2 text-teal-800">{s.error?'—':s.count}</span></a>)}</nav>
       {sections.map(section=><section id={section.status} key={section.status} className="mb-10 scroll-mt-5" aria-labelledby={`heading-${section.status}`}><h2 id={`heading-${section.status}`} className="mb-4 text-xl font-bold">{section.label} <span className="text-slate-500">({section.error?'unavailable':section.count})</span></h2>
