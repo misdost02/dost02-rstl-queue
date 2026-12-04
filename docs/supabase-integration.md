@@ -79,3 +79,32 @@ Owner must enable anonymous sign-ins through Supabase Authentication settings.
 No Auth users, fixture rows, staff assignments or queue sessions were created;
 no database intake opening was attempted. Staff identities remain undesignated.
 No Vercel project changes were required for the Auth URL update.
+
+## Hosted rollback-only workflow verification
+
+User subsequently approved temporary database intake opening for synthetic tests.
+Performed a safer transaction-local test through the Supabase SQL connector:
+- Asserted intake false, no current session, tickets/sessions/catalog empty under
+  the singleton control-row lock; 3s lock and 15s statement timeouts.
+- Used the user-designated active receptionist with simulated JWT claims, not
+  a captured real Auth session. No password or token was requested.
+- Created a temporary synthetic service and staff-assisted ticket through RPCs.
+- Verified closed-intake rejection, nullable staff-assisted phone, no automatic
+  urgency priority, idempotent creation, CALL, RECALL, RECEIVE, session closure.
+- Intake was true only inside the uncommitted transaction. Entire transaction
+  explicitly ROLLBACKed, including service, session, ticket, audit and numbering.
+- Independent postcheck: intake=false, session=NULL, tickets=0, sessions=0,
+  services=0, events=0, numbering counters=0, active staff=1.
+
+PASS is limited to hosted SQL workflow logic with privileged caller/simulated
+claims. It does not establish authenticated-role direct grants, hosted Auth JWT
+issuance, PostgREST, two-client RLS, Realtime delivery, or Vercel browser behavior.
+This sandbox's outbound network is restricted and connector tools do not provide
+Auth signup/sign-in or WebSocket clients. No workaround/proxy/test endpoint was
+deployed. Full network tests need a permitted execution environment (such as an
+operator's machine). Public form remains disabled; no committed intake opening
+or remaining test fixtures. Existing designated staff membership preserved.
+
+User also reported successful staff login, reception console without errors,
+empty digest/cooldown, sign-out protection and access restrictions. Treat these
+as user-reported checks, not independently captured two-client evidence.
