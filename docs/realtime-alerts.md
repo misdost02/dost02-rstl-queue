@@ -16,7 +16,7 @@
 HTTPS/secure context and platform permissions/capabilities affect browser APIs. Vibration is absent on many iPhones; sound may suspend after backgrounding and need re-enabling. Screen locks, hidden tabs, battery-saving, and connectivity can interrupt updates. Timers and fallback queries are visible-tab best-effort, not background push. Always keep a verbal staff-call fallback. Do not advertise guaranteed alerts on locked phones.
 
 ## Hosted status
-No remote SQL or configuration was changed in this turn. `20261203170000_ticket_realtime.sql` is a prepared, UNAPPLIED migration adding only intake_tickets to the existing Supabase Realtime publication. It does not add anonymous SELECT, publish internal audit/member/control tables, or enable replica identity FULL.
+Deployment update: `20261204123710_ticket_realtime.sql` is now applied remotely (see database-deployment.md), adding only intake_tickets to the existing Supabase Realtime publication. It does not add anonymous SELECT, publish internal audit/member/control tables, or enable replica identity FULL.
 
 Hosted publication, Auth settings, real credentials, and live client intake remain unconfigured/disabled as previously documented. A SUBSCRIBED WebSocket state alone is not proof of row delivery. Before release, apply the reviewed migration via a recorded operation, align its local filename with the returned hosted version, and verify real two-client isolation. Do not rerun earlier migrations.
 

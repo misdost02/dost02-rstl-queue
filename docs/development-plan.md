@@ -106,7 +106,7 @@ User explicitly authorized hosted database creation. Applied foundation and secu
 ## Step 6 — client Realtime and alert code
 - Prepared ticket-specific UPDATE subscription with verified owner-scoped re-fetch, version ordering, reconnect/visible-tab fallback, and identity-change cleanup.
 - Added full-screen CALLED overlay, gesture-enabled two-tone audio and supported vibration, local acknowledgment/recall handling, and best-effort Wake Lock status/reacquisition. Demo can exercise APIs without backend writes.
-- Prepared UNAPPLIED ticket-only publication migration 20261203170000. No hosted SQL/configuration changed this turn; intake gates remain disabled.
+- Prepared UNAPPLIED ticket-only publication migration 20261204123710. No hosted SQL/configuration changed this turn; intake gates remain disabled.
 - 59 automated tests pass. Actual two-client hosted Realtime, browser/mobile alert and Wake Lock tests still required; do not mark security acceptance complete. See realtime-alerts.md.
 
 ## Step 7 — reception console code
@@ -120,13 +120,13 @@ User explicitly authorized hosted database creation. Applied foundation and secu
 - Added owner-only SQL aggregate RPC, matching approved priority/queue-entry/ID ordering across all carryover dates. Includes single Counter workload and sample-weighted clients ahead; excludes held/no-show/completed tickets.
 - Closed operating sessions retain position but show no minutes; no schedule assumptions. Initial heuristic is explicit, not a service appointment or test-result turnaround promise.
 - Client panel polls only its aggregate result with verified anonymous identity, version/status matching, error clearing and 90s expiration. Demo clearly labels illustrative values.
-- Migration 20261204000100 is prepared/UNAPPLIED remotely. No hosted changes or intake enablement.
+- Migration 20261204123727 is prepared/UNAPPLIED remotely. No hosted changes or intake enablement.
 - See queue-estimates.md for limits and verification. Next planned feature is aggregate-only daily operations digest.
 
 ## Step 9 — aggregate daily operations digest
 - Added staff-only same-origin POST endpoint, SQL-calculated Manila daily metrics, explicit numeric allowlist, distributed per-staff cooldown, and optional server-only OpenAI 3-bullet summary with deterministic fallback.
 - Added staff report dialog with source/definitions, metrics, and category breakdown. No names/contact details/companies/ticket tokens sent to AI; no reports persisted.
-- Migration 20261204000200 is UNAPPLIED remotely; no hosted settings/keys/PII or live AI calls changed/made. AI is off by default and needs approved key/model plus processing review.
+- Migration 20261204123749 is UNAPPLIED remotely; no hosted settings/keys/PII or live AI calls changed/made. AI is off by default and needs approved key/model plus processing review.
 - 101 automated tests and lint/types/build pass. Provider tests are mocked; actual hosted HTTP/Auth/provider verification remains pending. See daily-digest.md.
 - Next roadmap stage: security/concurrency and end-to-end acceptance verification, including resolving environment/deployment gaps rather than treating implemented code as live production.
 
@@ -136,3 +136,6 @@ User explicitly authorized hosted database creation. Applied foundation and secu
 - npm run verify and CI now include tests/concurrency/build/browser; dependency audit reports zero vulnerabilities. Vitest remains 101 passing tests.
 - No hosted or physical-device tests performed and no production settings changed. Auth claims in SQL harness and device vibration/Wake Lock in browser tests are synthetic.
 - Step 10 remains IN PROGRESS; see acceptance-verification.md for explicit pass/pending matrix and blocking release gates.
+
+## Deployment follow-up
+Realtime, private estimate, and digest migrations are now deployed. Earlier UNAPPLIED entries above are historical. Intake remains disabled. Isolated hosted integration setup is BLOCKED by Supabase Pro branching entitlement; no hosted Auth/Realtime acceptance is claimed. See database-deployment.md and supabase-integration.md.

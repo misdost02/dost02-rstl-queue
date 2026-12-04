@@ -1,7 +1,7 @@
 # Private queue-position and waiting-time estimates
 
 ## Database calculation
-Prepared migration: `supabase/migrations/20261204000100_private_queue_estimate.sql` (UNAPPLIED to hosted Supabase).
+Prepared migration: `supabase/migrations/20261204123727_private_queue_estimate.sql` (now deployed to hosted Supabase; see database-deployment.md).
 
 `get_my_queue_estimate(ticket UUID)` requires Auth identity and exact ticket ownership before reading any other queue rows. Unowned, staff-assisted, nonexistent, and unauthenticated requests receive no queue aggregate. Staff membership alone does not authorize arbitrary-ticket queries through this RPC. Only authenticated callers can execute it; it grants no additional direct table access.
 

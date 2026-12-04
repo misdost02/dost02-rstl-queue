@@ -20,7 +20,7 @@
 - A report requested before day-end is provisional and cannot infer future arrivals or staffing trends. Single Counter is the only approved receiving capacity.
 
 ## Deployment status and limitations
-The digest migration `20261204000200_daily_digest.sql` is prepared and UNAPPLIED remotely. No hosted SQL, Auth, keys, deployment, real PII, or AI network requests were changed/made in this turn. App credentials/staff provisioning and other pending migrations still need deliberate deployment/verification. UI displays an unavailable error until the metrics RPC exists.
+The digest migration `20261204123749_daily_digest.sql` is now deployed; see database-deployment.md. The following describes the earlier implementation turn only: No hosted SQL, Auth, keys, deployment, real PII, or AI network requests were changed/made in this turn. App credentials/staff provisioning and other pending migrations still need deliberate deployment/verification. UI displays an unavailable error until the metrics RPC exists.
 
 Outbound AI hosts are not available in this sandbox's network allowlist, so live provider verification was not attempted. The implementation has mocked provider tests only. Hosting must permit the approved provider, and provider/model support, processing terms, transfer/privacy review and operational budget must be approved before enabling AI. Even aggregate small-cell data can reveal operational activity; keep all reports staff-only and review external processing.
 

@@ -11,7 +11,7 @@ Applied via the connector's recorded migration operation:
 
 Local filenames were aligned to the returned hosted migration versions to avoid accidental reapplication through future CLI migrations. Do not edit already-applied SQL; add a new migration.
 
-## Hosted verification after application
+## Initial foundation verification (historical)
 - Eight public tables: analysis_services, intake_bays, intake_tickets, operating_sessions, service_categories, staff_members, ticket_analysis_requests, ticket_events.
 - Two private tables: queue_control and queue_counters.
 - RLS enabled on all ten tables.
@@ -44,3 +44,39 @@ All queue mutations lock the singleton control row before ticket changes. This i
 - Requeue currently retains approved priority; explicit arrival ordering is within priority groups. Confirm detailed urgent policy before enabling intake.
 
 Do not enable queue_control.intake_enabled or publish a working intake form until the missing security/integration/operational gates are approved. Use synthetic data in isolated tests.
+
+## Latest deployment — pending features applied
+
+All five migrations are now recorded on DOST02-RSTL (`ezisgvhbwabszmutwwek`).
+The connector returned these hosted versions; local filenames and test references
+are aligned to prevent accidental replay. Existing SQL bodies were unchanged.
+
+| Hosted version | Name |
+| --- | --- |
+| 20261204123710 | ticket_realtime |
+| 20261204123727 | private_queue_estimate |
+| 20261204123749 | daily_digest |
+
+Post-deployment SQL verification:
+- Intake remains false; current session NULL; tickets, staff, digest requests all zero.
+- Realtime publishes only public.intake_tickets.
+- Ticket and private digest-request RLS enabled.
+- Estimate/digest RPC execution granted to authenticated, denied to anon.
+- anon ticket SELECT and authenticated direct ticket UPDATE remain denied.
+- No Auth settings, API keys, secrets, catalog seeds, or Vercel deployments changed.
+
+The API reported migration versions/timestamps on 2026-12-04, despite this session's
+local date being 2026-12-03; the identifiers above are recorded verbatim.
+
+### Isolated integration environment: blocked by plan
+
+The first branch operation returned `queue-integration`, ID
+`9325d5b4-bbac-45f6-a2e3-44f4bba48086`, marked **is_default=true**, with both
+project_ref and parent_project_ref equal to the original project. A subsequent
+list confirmed this metadata. This is NOT an isolated test target. No reset,
+delete, merge, test identity creation, or test seed was attempted on it.
+
+Creating a separate `queue-integration-isolated` preview was rejected with HTTP
+402 / entitlement_required: branching requires Pro or above. Stopped immediately;
+no plan change, retry workaround, or alternative project creation was attempted.
+See [controlled integration runbook](supabase-integration.md) for the blocked gates.
