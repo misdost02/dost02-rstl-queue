@@ -31,4 +31,4 @@ These are mocked API/embedded SQL tests, NOT successful physical-device or hoste
 5. Android/iPhone: unlock audio, call, acknowledge, recall; test Wake Lock rejection/release, vibration absence, battery saver, hidden page, and lock screen.
 6. Confirm manual fallback, published catalog, privacy/retention, hours/cutoff, and abuse protection before enabling intake.
 
-The staff console still uses manual refresh; staff-wide Realtime and full workflow UI belong to the reception-console stage.
+The subsequent reception-console stage adds staff-wide Realtime-triggered server refresh and a visible-tab 15-second fallback. Hosted publication and actual two-staff delivery remain pending; see staff-console.md.

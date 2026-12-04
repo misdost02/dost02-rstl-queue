@@ -24,9 +24,9 @@ Use local/test Supabase and synthetic identities before enabling hosted staff ac
 No accounts or memberships were created in this turn.
 
 ## Operations and remaining work
-- Workspace is an initial integration, not the completed live reception console. It refreshes manually and does not yet show analysis-service details, exact ticking waits, pagination, separate status sections, or Realtime.
+- The subsequent console stage adds requested-analysis details, ticking durations, per-section pagination, and Realtime-triggered refresh with a 15-second fallback. See staff-console.md for current implementation and acceptance gates.
 - Database operating session must be open for staff mutations. Opening/closing controls are not exposed yet; intake enabling is NOT part of login. Do not enable public intake merely to test sign-in.
-- Client anonymous-session bootstrap, check-in form, staff-assisted creation UI, and targeted mobile alerts remain future steps.
+- Client bootstrap/form and mobile alert code were added in subsequent stages. Staff-assisted creation UI is now implemented; actual integration verification remains pending.
 - Supabase Auth provides provider-side auth limits; validate deployed sign-in abuse protection/CAPTCHA and any gateway throttling before public production exposure. No in-memory limiter is claimed as distributed protection.
 - Server actions use Next.js same-origin protections; no arbitrary return URL or preview-wide server-action origin wildcard was added. Validate trusted production/preview proxy origins during deployment.
 - Test token expiration, revoked staff, network failure, cookie refresh, sign-out, and two-user isolation with real Auth before release.

@@ -43,3 +43,6 @@ Open `/demo` to try the synthetic check-in form and ticket. Nothing is sent to S
 
 ## Ticket alerts
 See [Realtime and device-alert implementation and verification gates](docs/realtime-alerts.md). The newest publication migration is prepared but not applied remotely. Browser alerts cannot guarantee delivery while locked/backgrounded.
+
+## Reception console
+Protected staff workspace now includes separate paginated queue sections, requested-analysis details, elapsed timers, Realtime-triggered refresh with polling fallback, and staff-assisted creation. See [console setup/status and acceptance checklist](docs/staff-console.md). Hosted intake remains disabled; no credentials or staff accounts are auto-provisioned.

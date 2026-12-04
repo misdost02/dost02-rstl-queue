@@ -108,3 +108,10 @@ User explicitly authorized hosted database creation. Applied foundation and secu
 - Added full-screen CALLED overlay, gesture-enabled two-tone audio and supported vibration, local acknowledgment/recall handling, and best-effort Wake Lock status/reacquisition. Demo can exercise APIs without backend writes.
 - Prepared UNAPPLIED ticket-only publication migration 20261203170000. No hosted SQL/configuration changed this turn; intake gates remain disabled.
 - 59 automated tests pass. Actual two-client hosted Realtime, browser/mobile alert and Wake Lock tests still required; do not mark security acceptance complete. See realtime-alerts.md.
+
+## Step 7 — reception console code
+- Added distinct CALLED/WAITING/HOLD/NO_SHOW sections, exact counts, per-section pagination, joined analysis/method details, and ticking elapsed-duration labels.
+- Added debounced staff Realtime-triggered refresh plus visible-tab 15s fallback and membership verification. Server page/action guards remain authoritative.
+- Added assisted intake form and authorized creation action: optional contact phone, active category-mapped services, retry-stable request ID during open form, no fake client identity or automatic urgency approval.
+- No hosted changes or release-gate enablement. Operating-session controls, catalog seeds, environment configuration, and actual Auth/two-staff/Realtime tests still pending.
+- 70 automated tests, build, types, and lint pass. See staff-console.md for implementation limits and acceptance checklist.

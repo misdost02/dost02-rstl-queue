@@ -1,4 +1,5 @@
 'use server';
+import { parseAssistedInput, type AssistedState } from '@/lib/staff/assisted';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
@@ -43,4 +44,18 @@ export async function performTicketAction(_previous: ActionState, form: FormData
   }
   revalidatePath('/staff');
   return { success: 'Ticket updated.' };
+}
+
+export async function createAssistedTicket(_previous: AssistedState, form: FormData): Promise<AssistedState> {
+  const { supabase } = await requireStaff(true);
+  const input=parseAssistedInput(form);
+  if(!input)return {error:'Check the client details, sample count, contact number, and analysis selections.'};
+  const {data,error}=await supabase.rpc('create_intake_ticket',{
+    p_request_id:input.requestId,p_client_name:input.name,p_company_name:input.company,
+    p_contact_phone:input.phone,p_sample_category:input.category,p_sample_count:input.count,
+    p_service_ids:input.services,p_urgency_declared:input.urgency,p_staff_assisted:true,
+  });
+  if(error||!data)return {error:'Ticket was not confirmed. Intake may be closed or a service unavailable. Retry with the same form; do not start a second submission after an uncertain response.'};
+  revalidatePath('/staff');
+  return {success:'Staff-assisted ticket created. Call the number verbally when ready.',ticketNumber:data.ticket_number,requestId:input.requestId};
 }
