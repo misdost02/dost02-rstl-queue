@@ -57,3 +57,25 @@ Until these checks pass, existing local results (101 unit/SQL tests, 12 real
 PostgreSQL concurrency scenarios and 4 mobile Chromium checks) are not hosted
 Auth/PostgREST/Realtime acceptance. Privacy, retention, catalog, hours and physical
 device approvals remain separate release gates.
+
+## Approved shared-project follow-up
+
+User approved controlled synthetic testing on the free-plan existing project.
+This supersedes isolation as a prerequisite for scoped tests, not the prohibition
+on opening public/database intake without separate explicit approval.
+
+Baseline verified: Auth users=0, staff=0, tickets=0, intake=false, current session=NULL.
+Auth inspection: anonymous users disabled, email enabled, email auto-confirm=false,
+phone disabled, refresh_token_rotation_enabled=true, JWT expiry=3600.
+Set site_url and uri_allow_list to exactly https://dost02-rstl-queue.vercel.app
+using update_auth_config; no wildcard redirects added. All unrelated tool inputs
+were null. Returned configuration still reports anonymous users disabled and email
+auto-confirm=false. Some unrelated nullable fields differ in the response (including
+rate_limit_email_sent and session timeout fields); no claim of exact whole-config
+preservation is made. Review those dashboard settings before enabling collection.
+
+Current blocker: connector update_auth_config has no anonymous-users toggle.
+Owner must enable anonymous sign-ins through Supabase Authentication settings.
+No Auth users, fixture rows, staff assignments or queue sessions were created;
+no database intake opening was attempted. Staff identities remain undesignated.
+No Vercel project changes were required for the Auth URL update.
