@@ -41,3 +41,20 @@ sanitized check result list, never tokens, passwords or browser storage exports.
 To retire the preview UI, set branch-scoped QUEUE_TEST_CHECK_IN=false and rebuild;
 old immutable previews remain enabled at UI level, so retain deployment protection
 and always disable the database gate after a run. No release acceptance is claimed.
+
+## Completed manual window
+
+After the operator reported testing done, database intake was disabled and the
+recorded session closed. Inventory found one synthetic-service ticket in CALLED
+state and two events. Removed that ticket, dependent events/analysis requests,
+recorded catalog fixture/category links, session, allocated counter, and the
+anonymous Auth owner proven by that ticket. Independent postcheck: intake false,
+current session null; tickets/sessions/services/categories/events/requests/counters
+all zero; approved staff still active. Two other anonymous accounts near the test
+window were retained because timing alone does not establish fixture ownership;
+exact IDs are in the ignored operator manifest, not this document.
+
+Preview opt-in reset false for future builds. This documentation push rebuilds the
+branch preview closed; old immutable previews may still show the form, but the
+database gate blocks submissions. No production promotion. One CALLED ticket is
+not proof of two-client isolation, Realtime delivery or physical alert acceptance.
