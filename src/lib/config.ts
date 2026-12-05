@@ -3,7 +3,7 @@ export const laboratory = {
   organization: 'DOST Region II',
   counter: 'Counter',
   timeZone: 'Asia/Manila',
-  checkInEnabled: false,
+  checkInEnabled: process.env.NEXT_PUBLIC_QUEUE_TEST_CHECK_IN === 'true',
 } as const;
 export const sampleCategories = [
   { code: 'POTABLE_WATER', label: 'Potable Water', prefix: 'W' },

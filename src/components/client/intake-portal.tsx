@@ -79,6 +79,7 @@ export function IntakePortal({ demo = false }: { demo?: boolean }) {
     setTicket(null);setChosen([]);setError('');setReady(demo);
   }
   return <section aria-labelledby="check-in-heading" className="mt-10 max-w-2xl">
+    {!demo&&enabled&&<p role="status" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm font-semibold">Controlled synthetic testing only — do not enter real personal or sample details. Ticket creation remains blocked until the operator opens database intake.</p>}
     <h2 id="check-in-heading" className="text-2xl font-bold">{demo?'Try the check-in experience':ticket?'Your sample intake ticket':'Client check-in'}</h2>
     {!demo&&!enabled?<div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-6"><p className="text-xs font-bold uppercase tracking-widest text-amber-900">Not accepting online check-ins</p><p className="mt-3 text-sm leading-relaxed">Please speak with staff at the Counter. Live intake remains closed while laboratory configuration, privacy approval, and security verification are completed.</p><Link href="/demo" className="mt-5 inline-block min-h-11 rounded-lg bg-teal-700 px-4 py-3 text-sm font-bold text-white">Try a demo with synthetic details →</Link></div>:
       ticket?<DigitalTicket ticket={ticket} services={chosen} demo={demo} liveStatus={liveStatus} demoReset={demo?()=>setTicket({...ticket,status:'WAITING',row_version:ticket.row_version+1}):undefined} refresh={!demo?refresh:undefined} newVisit={newVisit}/>:
