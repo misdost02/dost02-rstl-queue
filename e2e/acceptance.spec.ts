@@ -1,6 +1,6 @@
 import { test,expect } from '@playwright/test';
 test('public intake is closed and staff data requires sign-in',async({page})=>{
-  await page.goto('/');await expect(page.getByText('Not accepting online check-ins')).toBeVisible();
+  await page.goto('/');await expect(page.getByText('Online check-in is not open yet')).toBeVisible();
   await expect(page.getByRole('button',{name:'Join intake queue'})).toHaveCount(0);
   await page.goto('/staff');await expect(page).toHaveURL(/\/staff\/login$/);
   await expect(page.getByText('Staff sign-in is not configured')).toBeVisible();await expect(page.locator('input[type=password]')).toHaveCount(0);

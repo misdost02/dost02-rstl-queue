@@ -42,7 +42,7 @@ async function main(){
   const page=await context.newPage();page.setDefaultTimeout(20000);
   await probe('Public intake stays closed',async()=>{
     const response=await page.goto(origin);assert.equal(response.status(),200);
-    await page.getByText('Not accepting online check-ins',{exact:true}).waitFor();
+    await page.getByText('Online check-in is not open yet',{exact:true}).waitFor();
   });
   await probe('Signed-out staff page redirects to login',async()=>{
     await page.goto(`${origin}/staff`);await page.waitForURL(`${origin}/staff/login`);
