@@ -17,7 +17,7 @@ beforeAll(async () => {
   await db.exec(readFileSync('supabase/migrations/20261204123727_private_queue_estimate.sql', 'utf8'));
   await db.exec(readFileSync('supabase/migrations/20261204123749_daily_digest.sql', 'utf8'));
   await db.exec(readFileSync('supabase/migrations/20261213120352_acceptance_schedule.sql', 'utf8'));
-  await db.exec(readFileSync('supabase/migrations/20261214100000_offline_reconciliation.sql','utf8'));
+  await db.exec(readFileSync('supabase/migrations/20261213131309_offline_reconciliation.sql','utf8'));
   await db.exec(`insert into auth.users values ('${clientA}'),('${clientB}'),('${staff}');
     insert into public.staff_members(user_id,role) values ('${staff}','RECEPTIONIST');
     insert into public.intake_tickets(ticket_prefix,ticket_sequence,client_user_id,session_token,source,client_name,contact_phone,sample_category)

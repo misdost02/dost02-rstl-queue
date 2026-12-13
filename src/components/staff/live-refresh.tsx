@@ -8,12 +8,15 @@ export function LiveRefresh() {
   useEffect(()=>{
     const client=createClient();let disposed=false,running=false;let debounce:ReturnType<typeof setTimeout>|undefined;
     async function refresh() {
-      if(disposed||running||document.visibilityState!=='visible')return;
+      if(disposed||running||document.visibilityState!=='visible'||!navigator.onLine)return;
       running=true;
       try {
         const {data:{user},error}=await client.auth.getUser();
         if(disposed)return;
-        if(error||!user){router.replace('/staff/login');router.refresh();return;}
+        // A failed network request is not proof of sign-out. Preserve the loaded
+        // reconciliation panel during an outage instead of navigating away.
+        if(error){setStatus('Connection interrupted — retrying');return;}
+        if(!user){router.replace('/staff/login');router.refresh();return;}
         const {data:membership,error:membershipError}=await client.from('staff_members').select('user_id,role,active').eq('user_id',user.id).maybeSingle();
         if(disposed)return;
         if(membershipError) {setStatus('Connection interrupted — retrying');return;}

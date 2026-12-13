@@ -26,7 +26,7 @@ or reopen intake. Privacy approval and launch authorization remain separate.
 
 ## Optional limited offline reconciliation (implemented, not enabled hosted)
 
-After deploying `20261214100000_offline_reconciliation.sql`, enable the server flag
+After deploying `20261213131309_offline_reconciliation.sql`, enable the server flag
 `STAFF_OFFLINE_RECONCILIATION=true`. Keep it off until device/privacy review and
 hosted synthetic acceptance testing. This does not enable intake.
 
