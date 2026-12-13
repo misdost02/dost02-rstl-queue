@@ -54,6 +54,9 @@ try{
   assert.equal(new Set(retries.map(r=>r.rows[0].id)).size,1);
   assert.equal(Number((await admin.query('select count(*) as n from public.intake_tickets')).rows[0].n),17);
   pass('12 simultaneous retries create exactly one owned ticket');
+  // This suite tests Counter races, not the current weekday/cutoff. Use synthetic
+  // previously accepted carry-over tickets in the isolated embedded database only.
+  await admin.query("update public.intake_tickets set acceptance_date=(clock_timestamp() at time zone 'Asia/Manila')::date-1");
   const contested=tickets[0];
   const call=(actor)=>asUser(actor,true,c=>c.query("select * from public.staff_ticket_action($1,$2,'CALL',null)",[contested.id,contested.row_version]));
   const calls=await Promise.allSettled([call(staff),call(secondStaff)]);
