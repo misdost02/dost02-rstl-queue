@@ -1,8 +1,9 @@
 import Link from 'next/link';
+import { StaffSignOut } from '@/components/staff/staff-sign-out';
+import { OfflineReconciliation } from '@/components/staff/offline-reconciliation';
 import { ShieldCheck } from 'lucide-react';
 import { DostLogo } from '@/components/brand/dost-logo';
 import { requireStaff } from '@/lib/auth/staff';
-import { signOut } from './actions';
 import { TicketActions } from '@/components/staff/ticket-actions';
 import { WaitTimer } from '@/components/staff/wait-timer';
 import { LiveRefresh } from '@/components/staff/live-refresh';
@@ -15,21 +16,23 @@ import type { AnalysisService, Category } from '@/lib/intake/types';
 export const dynamic = 'force-dynamic';
 type Ticket = { acceptance_date:string; id:string; ticket_number:string; queue_date:string; client_name:string; company_name:string|null; sample_category:string; sample_count:number; status:string; is_rush:boolean; urgency_declared:boolean; row_version:number; created_at:string; called_at:string|null; ticket_analysis_requests: { analysis_services:{name:string;family:string;method:string|null}|null }[] };
 export default async function StaffPage({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}) {
-  const {supabase,membership}=await requireStaff();const params=await searchParams;
+  const {supabase,membership,user}=await requireStaff();const params=await searchParams;
   const sections=await Promise.all(queueSections.map(async section=>{
     const page=pageNumber(params[section.status]);
     const {data,error,count}=await supabase.from('intake_tickets').select((laboratory.schedulingEnabled?'acceptance_date,':'')+'id,ticket_number,queue_date,client_name,company_name,sample_category,sample_count,status,is_rush,urgency_declared,row_version,created_at,called_at,ticket_analysis_requests(analysis_services(name,family,method))',{count:'exact'})
       .eq('status',section.status).order('is_rush',{ascending:false}).order('queue_entered_at',{ascending:true}).order('id').range((page-1)*25,page*25-1);
     return {...section,page,count:count??0,error,tickets:(data??[]) as unknown as Ticket[]};
   }));
+  const offline=process.env.STAFF_OFFLINE_RECONCILIATION==='true'?await supabase.from('intake_tickets').select('id,ticket_number,queue_date,row_version,status').in('status',['WAITING','CALLED']).order('queue_entered_at').limit(501):null;
   const {data:catalog,error:catalogError}=await supabase.from('analysis_services').select('id,name,family,method,reference_fee_php,service_categories(category)').eq('active',true);
   const services:AnalysisService[]=(catalog??[]).map(s=>({id:s.id,name:s.name,family:s.family,method:s.method,reference_fee_php:s.reference_fee_php===null?null:Number(s.reference_fee_php),categories:s.service_categories.map((c:{category:Category})=>c.category)}));
   const holidays=laboratory.schedulingEnabled ? await supabase.from('acceptance_holidays').select('holiday_date,reason').order('holiday_date') : null;
   function pageLink(status:string,page:number){const query=new URLSearchParams();for(const s of queueSections){const n=s.status===status?page:pageNumber(params[s.status]);if(n>1)query.set(s.status,String(n));}return `/staff?${query.toString()}#${status}`;}
-  return <div><div className="hero"><div className="tricolor" aria-hidden="true"/><header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-6"><div className="flex items-center gap-4"><DostLogo height={40}/><div><p className="text-[11px] font-bold uppercase tracking-[.22em] text-dost-gold">DOST Region II · RSTL</p><h1 className="mt-1 text-2xl font-extrabold tracking-tight">Reception workspace</h1></div></div><form action={signOut}><button className="glass min-h-11 rounded-full px-5 py-2 text-sm font-semibold text-white hover:bg-white/20">Sign out</button></form></header></div><div className="mx-auto max-w-6xl px-5 py-2">
+  return <div><div className="hero"><div className="tricolor" aria-hidden="true"/><header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-6"><div className="flex items-center gap-4"><DostLogo height={40}/><div><p className="text-[11px] font-bold uppercase tracking-[.22em] text-dost-gold">DOST Region II · RSTL</p><h1 className="mt-1 text-2xl font-extrabold tracking-tight">Reception workspace</h1></div></div><StaffSignOut/></header></div><div className="mx-auto max-w-6xl px-5 py-2">
     <main id="main" className="py-8"><div className="mb-6 flex flex-wrap items-center justify-between gap-3"><p className="flex items-center gap-2 text-sm text-slate-600"><ShieldCheck size={18} aria-hidden="true"/>Approved {membership.role.toLowerCase()} · Counter</p><LiveRefresh/></div>
       <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm leading-relaxed text-amber-950"><strong>Release gates remain in effect.</strong> {laboratory.checkInEnabled?'Temporary synthetic test check-in is enabled; database intake is controlled separately. Do not use real personal or sample details.':'Public check-in is disabled.'} Assisted creation requires enabled database intake, approved services, and an open operating session. Ticket Realtime publication is configured; delivery verification is still required. Timed refresh remains available.</div>
       {laboratory.schedulingEnabled&&<HolidayCalendar holidays={holidays?.data??[]} unavailable={!!holidays?.error}/>}
+      {offline&&<OfflineReconciliation owner={user.id} tickets={offline.error||!offline.data||offline.data.length>500?null:offline.data}/>}
       <DailyDigest/>
       {catalogError?<p role="alert" className="mb-6 rounded-xl bg-red-50 p-4 text-red-900">Analysis catalog unavailable. Assisted creation is hidden until it loads successfully.</p>:<AssistedCheckIn services={services}/>}
       <nav aria-label="Queue sections" className="mb-8 flex flex-wrap gap-3">{sections.map(s=><a href={`#${s.status}`} key={s.status} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold">{s.label} <span className="ml-2 text-teal-800">{s.error?'—':s.count}</span></a>)}</nav>

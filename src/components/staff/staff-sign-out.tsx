@@ -1,0 +1,3 @@
+'use client';
+import { signOut } from '@/app/staff/actions';
+export function StaffSignOut(){return <form action={signOut} onSubmit={event=>{try{if(localStorage.getItem('rstl-staff-offline-v1')&&!confirm('Signing out deletes local offline records, including pending receipts. Continue?')){event.preventDefault();return;}localStorage.removeItem('rstl-staff-offline-v1');}catch{event.preventDefault();alert('Unable to clear offline records. Clear site storage before signing out.');}}}><button className="glass min-h-11 rounded-full px-5 py-2 text-sm font-semibold text-white hover:bg-white/20">Sign out</button></form>;}

@@ -68,3 +68,13 @@ export async function setHoliday(_previous: ActionState, form: FormData): Promis
   if(error)return {error:'Holiday update failed. Choose today or a future date and refresh before retrying.'};
   revalidatePath('/staff');return {success:'Shared holiday calendar updated. Both laboratories use this calendar.'};
 }
+
+export async function reconcileOfflineReceipt(input:{operationId:string;ticketId:string;version:number;receivedAt:string}):Promise<ActionState> {
+  const {supabase}=await requireStaff(true);
+  if(process.env.STAFF_OFFLINE_RECONCILIATION!=='true')return {error:'Offline reconciliation is not enabled.'};
+  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if(!uuid.test(input.operationId)||!uuid.test(input.ticketId)||!Number.isSafeInteger(input.version)||input.version<1||!Number.isFinite(Date.parse(input.receivedAt)))return {error:'Invalid offline record.'};
+  const {error}=await supabase.rpc('reconcile_offline_receipt',{p_operation_id:input.operationId,p_ticket_id:input.ticketId,p_expected_version:input.version,p_recorded_at:input.receivedAt});
+  if(error)return {error:error.code==='40001'?'Conflict: ticket changed. Review online; no overwrite applied.':'Not confirmed. Keep the pending record and retry after checking access and connectivity.'};
+  revalidatePath('/staff');return {success:'Receipt reconciled.'};
+}

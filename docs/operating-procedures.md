@@ -23,3 +23,36 @@ or reopen intake. Privacy approval and launch authorization remain separate.
   synchronization is assumed.
 - RECEIVED means the samples were actually received. A verbal call alone does not
   confirm receipt; clients who did not complete handover must not be marked RECEIVED.
+
+## Optional limited offline reconciliation (implemented, not enabled hosted)
+
+After deploying `20261214100000_offline_reconciliation.sql`, enable the server flag
+`STAFF_OFFLINE_RECONCILIATION=true`. Keep it off until device/privacy review and
+hosted synthetic acceptance testing. This does not enable intake.
+
+Use a single designated staff browser/tab. Click **Save current active queue on this
+device** while online; the complete active queue must have at most 500 tickets.
+The cached projection contains ticket IDs, displayed numbers, original dates,
+statuses and row versions, not client names, contacts or analyses. Locally generated
+operation IDs and manual call/receipt times are stored with that projection.
+
+Keep the already-loaded page open during an outage. There is no service worker,
+offline navigation/reload support, automatic sync, or client background alerts.
+Record a manual call, then confirm receipt only after actual handover. On reconnect,
+review the displayed pending receipts and explicitly sync. CALL-only notes are not
+sent as live CALL actions: historical calls must not trigger misleading late alerts.
+Receipt reconciliation transitions WAITING/CALLED to RECEIVED with an audit event,
+without occupying the live Counter or requiring the old session to remain open.
+The server checks current staff authorization, recorded date eligibility and ticket
+version. Any changed/held/terminal ticket is rejected for manual review; never
+silently overwrite a conflict. Uncertain responses can be retried using the same
+operation ID; successful retries cannot duplicate the audit event.
+
+Cache has a 24-hour lifetime (enforced on use/load, periodic expiry while open),
+is cleared on explicit sign-out, and can be cleared manually with confirmation.
+Closed browsers cannot run expiry timers; stale data is purged on next panel load.
+This is unencrypted browser storage: use a trusted staff device, not a shared/public
+browser. Signing out discards pending records after warning. Expired or cleared
+records cannot be recovered; use paper backup and reconcile within 24 hours.
+New walk-ins and uncached tickets continue on paper. No offline session controls,
+holiday edits, urgency changes, new numbering, or ticket creation are provided.
