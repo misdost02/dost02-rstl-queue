@@ -11,22 +11,22 @@ export class DeviceAlert {
     }
     await this.context.resume();
     if (this.context.state !== 'running') throw new Error('Sound is blocked. Tap Enable alerts again.');
-    // A quiet oscillator started during this gesture unlocks audio on mobile browsers.
-    this.chime(0.04);
+    // Preview the actual alert during the explicit gesture and unlock mobile audio.
+    this.chime();
   }
-  private chime(volume = 0.12) {
+  private chime(volume = 0.3) {
     const context = this.context;
     if (!context || context.state !== 'running') return;
-    [660,880].forEach((frequency,index)=>{
+    [740,988,740,1175].forEach((frequency,index)=>{
       const oscillator=context.createOscillator(), gain=context.createGain();
-      const start=context.currentTime+index*0.3;
-      oscillator.type='sine'; oscillator.frequency.value=frequency;
+      const start=context.currentTime+index*0.4;
+      oscillator.type='triangle'; oscillator.frequency.value=frequency;
       gain.gain.setValueAtTime(0,start); gain.gain.linearRampToValueAtTime(volume,start+0.025);
-      gain.gain.exponentialRampToValueAtTime(0.001,start+0.25);
+      gain.gain.exponentialRampToValueAtTime(0.001,start+0.34);
       oscillator.connect(gain);gain.connect(context.destination);
       this.oscillators.add(oscillator);
       oscillator.onended=()=>{this.oscillators.delete(oscillator);oscillator.disconnect();gain.disconnect();};
-      oscillator.start(start);oscillator.stop(start+0.28);
+      oscillator.start(start);oscillator.stop(start+0.37);
     });
   }
   start() {
