@@ -18,6 +18,7 @@ export function DigitalTicket({ ticket, services, demo, liveStatus, refresh, new
     <p className="text-xs font-bold uppercase tracking-widest">{demo?'Demonstration ticket':'Your private intake ticket'}</p>
     <h2 id="ticket-heading" className="mt-4 text-6xl font-bold tracking-tight">#{ticket.ticket_number}</h2>
     <p className={`mt-3 text-sm ${called?'text-emerald-50':'text-slate-500'}`}>Original queue date: {ticket.queue_date} · {ticket.status.replace('_',' ')}</p>
+    {ticket.acceptance_date&&<p className="mt-3 rounded-xl border p-3 text-sm font-semibold">Scheduled acceptance: {ticket.acceptance_date} · Philippine time. Queue position only—not an appointment or guaranteed service time. Holidays may move this date.</p>}
     <div role="status" aria-live="polite" className="mt-7">
       {called?<h3 className="text-3xl font-bold">PROCEED TO INTAKE: Counter</h3>:<h3 className="text-xl font-bold">{ticket.status==='WAITING'?'You’re on the intake list':ticket.status==='HOLD'?'Your ticket is on hold':ticket.status==='RECEIVED'?'Your samples have been received':'Please speak with reception staff'}</h3>}
       {ticket.status==='HOLD'&&<p className="mt-2 text-sm">Staff will advise you about the next steps. Returning from hold places your ticket at the end of the queue under the priority rules.</p>}

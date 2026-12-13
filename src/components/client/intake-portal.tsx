@@ -31,12 +31,12 @@ export function IntakePortal({ demo = false }: { demo?: boolean }) {
       if(catalogError) throw new Error('The approved analysis list is unavailable. Please ask staff for help.');
       const loaded=(catalog??[]).map(s=>({id:s.id,name:s.name,family:s.family,method:s.method,reference_fee_php:s.reference_fee_php===null?null:Number(s.reference_fee_php),categories:s.service_categories.map((c:{category:Category})=>c.category)})) as AnalysisService[];
       setServices(loaded);
-      const {data:active,error:activeError}=await client.from('intake_tickets').select(ticketColumns).eq('client_user_id',user.id).in('status',['WAITING','CALLED','HOLD']).maybeSingle();
+      const {data:active,error:activeError}=await client.from('intake_tickets').select<string, ClientTicket>(ticketColumns).eq('client_user_id',user.id).in('status',['WAITING','CALLED','HOLD']).maybeSingle();
       if(activeError) throw new Error('Your current ticket could not be restored. Please retry before creating another.');
       let recovered=active as ClientTicket|null;
       if(!recovered) {
         const token=getRequestToken(window.localStorage,()=>crypto.randomUUID());
-        const {data:previous,error:previousError}=await client.from('intake_tickets').select(ticketColumns).eq('creation_request_id',token).eq('client_user_id',user.id).maybeSingle();
+        const {data:previous,error:previousError}=await client.from('intake_tickets').select<string, ClientTicket>(ticketColumns).eq('creation_request_id',token).eq('client_user_id',user.id).maybeSingle();
         if(previousError) throw new Error('Your previous submission could not be checked. Please retry.');
         recovered=previous as ClientTicket|null;
       }
@@ -60,7 +60,7 @@ export function IntakePortal({ demo = false }: { demo?: boolean }) {
       p_request_id:token,p_client_name:input.clientName,p_company_name:input.companyName,
       p_contact_phone:input.phone,p_sample_category:input.category,p_sample_count:input.sampleCount,
       p_service_ids:input.serviceIds,p_urgency_declared:input.urgency,p_staff_assisted:false,
-    }).select(ticketColumns).single();
+    }).select<string, ClientTicket>(ticketColumns).single();
     if(submitError||!data) throw new Error('Check-in was not confirmed. It may be closed or you may already have a ticket. Retry with this page or restore your ticket; do not clear browser storage.');
     setChosen(services.filter(s=>input.serviceIds.includes(s.id)));setTicket(data as ClientTicket);
   }
@@ -68,7 +68,7 @@ export function IntakePortal({ demo = false }: { demo?: boolean }) {
     if(demo||!ticket||busy||!enabled) return;
     setBusy(true);setError('');
     try {const client=createClient();const user=await ensureAnonymousClient(client);
-      const {data,error:readError}=await client.from('intake_tickets').select(ticketColumns).eq('id',ticket.id).eq('client_user_id',user.id).single();
+      const {data,error:readError}=await client.from('intake_tickets').select<string, ClientTicket>(ticketColumns).eq('id',ticket.id).eq('client_user_id',user.id).single();
       if(readError||!data) throw new Error('Ticket refresh failed. Your last confirmed state is shown; please retry or ask staff.');
       const next=data as ClientTicket;
       setTicket(current=>current&&acceptTicketSnapshot(current,next)?next:current);

@@ -3,6 +3,7 @@ export const laboratory = {
   organization: 'DOST Region II',
   counter: 'Counter',
   timeZone: 'Asia/Manila',
+  schedulingEnabled: process.env.NEXT_PUBLIC_ACCEPTANCE_SCHEDULING === 'true',
   checkInEnabled: process.env.NEXT_PUBLIC_QUEUE_TEST_CHECK_IN === 'true',
 } as const;
 export const sampleCategories = [

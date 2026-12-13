@@ -59,3 +59,12 @@ export async function createAssistedTicket(_previous: AssistedState, form: FormD
   revalidatePath('/staff');
   return {success:'Staff-assisted ticket created. Call the number verbally when ready.',ticketNumber:data.ticket_number,requestId:input.requestId};
 }
+
+export async function setHoliday(_previous: ActionState, form: FormData): Promise<ActionState> {
+  const { supabase } = await requireStaff(true);
+  const date=form.get('date'), reason=form.get('reason'), operation=form.get('operation');
+  if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||typeof reason!=='string'||reason.trim().length>200||!['close','reopen'].includes(String(operation))||(operation==='close'&&!reason.trim())) return {error:'Enter a date and a holiday reason (up to 200 characters).'};
+  const {error}=await supabase.rpc('set_acceptance_holiday',{p_date:date,p_reason:reason.trim(),p_closed:operation==='close'});
+  if(error)return {error:'Holiday update failed. Choose today or a future date and refresh before retrying.'};
+  revalidatePath('/staff');return {success:'Shared holiday calendar updated. Both laboratories use this calendar.'};
+}
