@@ -24,7 +24,7 @@ test('call alerts stop on acknowledgment, recall alerts anew, and cleanup releas
     Object.defineProperty(navigator,'vibrate',{configurable:true,value:(pattern:unknown)=>{signals.vibrations.push(pattern);return true;}});
     Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:async()=>{signals.locks++;const lock=new EventTarget();Object.assign(lock,{released:false,release:async()=>{signals.releases++;Object.assign(lock,{released:true});lock.dispatchEvent(new Event('release'));}});return lock;}}});
   });
-  await page.goto('/demo');await page.getByRole('checkbox',{name:/Heterotrophic Plate Count/}).check();
+  await page.goto('/demo');await page.getByRole('checkbox',{name:/^Heterotrophic Plate Count/}).check();
   await page.getByRole('button',{name:'Create demo ticket'}).click();
   await expect(page.getByText('Screen kept awake for live alert')).toBeVisible();
   await page.getByRole('button',{name:'Enable sound & vibration',exact:true}).click();

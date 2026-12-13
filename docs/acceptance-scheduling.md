@@ -3,12 +3,11 @@
 Microbiology accepts Monday–Wednesday; Chemical Monday–Thursday, 08:00–15:00
 Asia/Manila, cutoff exclusive. Mixed selections use Microbiology's narrower days.
 Implementation maps MICROBIOLOGICAL to Microbiology and the three other existing
-analysis families to Chemical. Confirm this mapping against the approved catalog
-before enabling. No real service catalog is seeded by this change.
+analysis families to Chemical. The supplied Chemical/Microbiological Testing Laboratory posters confirm these
+assignments; antimicrobial susceptibility tests remain Microbiology. No real service catalog is seeded by this change.
 
 Before 08:00 a request is queued for today's upcoming window if today is eligible;
-at 15:00 and later it is queued for the next eligible date. This explicit early-
-morning interpretation needs operator confirmation before activation.
+at 15:00 and later it is queued for the next eligible date. The operator confirmed this early-morning interpretation.
 
 acceptance_date is separate from original queue_date/number/history. Future dates
 cannot be called or counted in today's waiting estimates. Older unfinished tickets
