@@ -41,3 +41,17 @@ Feature can remain staff-enabled; this is not approval for real-data collection.
 
 Local validation: lint/types, 122 tests, build and 5 existing browser tests passed.
 The existing browser suite does not cover the authenticated hosted offline panel.
+
+## Completed result
+
+User reported successful sync and no pending receipts. Hosted SQL independently
+confirmed P-900001 was RECEIVED, row_version 2, completed_at
+2026-12-13T13:18:49.714Z, exactly one OFFLINE_RECEIVE audit event and exactly one
+idempotency receipt. This combines user-reported browser evidence with server
+verification; it is not an agent-observed browser recording.
+
+Removed only this fixture's offline_receipts, ticket_events,
+ticket_analysis_requests and intake_tickets rows after verification. Post-cleanup:
+zero tickets, zero fixture receipts, intake false, session pointer null. No Auth
+account was created or deleted. Staff offline feature remains enabled. User must
+clear the local offline cache using the panel; browser cleanup not yet confirmed.
