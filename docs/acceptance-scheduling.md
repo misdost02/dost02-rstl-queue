@@ -22,7 +22,7 @@ promised dates forward. No additional counter, billing or AI behavior is introdu
 ## Rollout order
 
 1. Review schedule/mapping and early-morning interpretation. Keep intake closed.
-2. Apply ONLY new migration 20261208100000_acceptance_schedule.sql; never replay
+2. Apply ONLY new migration 20261213120352_acceptance_schedule.sql; never replay
    the five already deployed migrations. Validate on approved environment first.
 3. Enable NEXT_PUBLIC_ACCEPTANCE_SCHEDULING=true for protected branch preview and
    rebuild only after schema verification. Default false keeps existing hosted

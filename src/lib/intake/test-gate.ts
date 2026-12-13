@@ -1,4 +1,4 @@
-// Build-time guard: an opt-in must never enable a production or local build.
-export function testCheckInEnabled(environment: string | undefined, optIn: string | undefined) {
-  return environment === 'preview' && optIn === 'true';
+// Production testing requires a separate explicit operator opt-in.
+export function testCheckInEnabled(environment: string | undefined, optIn: string | undefined, productionOptIn?: string) {
+  return (environment === 'preview' && optIn === 'true') || (environment === 'production' && productionOptIn === 'synthetic-only');
 }

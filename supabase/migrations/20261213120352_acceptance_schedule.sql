@@ -1,3 +1,4 @@
+alter table queue_private.queue_control add column intake_expires_at timestamptz;
 -- Shared holiday calendar; numbering remains based on original queue_date.
 create table public.acceptance_holidays (
  holiday_date date primary key,
@@ -72,7 +73,7 @@ begin
     if (not p_staff_assisted and t.client_user_id=auth.uid()) or (p_staff_assisted and v_staff and t.created_by_staff=auth.uid()) then return t; end if;
     raise exception 'Request ID unavailable' using errcode='42501';
   end if;
-  if not (select intake_enabled from queue_private.queue_control where singleton)
+  if not (select intake_enabled and (intake_expires_at is null or clock_timestamp() < intake_expires_at) from queue_private.queue_control where singleton)
     or not exists(select 1 from public.operating_sessions where id=v_session and closed_at is null) then
     raise exception 'Intake is closed';
   end if;

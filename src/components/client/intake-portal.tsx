@@ -79,7 +79,7 @@ export function IntakePortal({ demo = false }: { demo?: boolean }) {
     setTicket(null);setChosen([]);setError('');setReady(demo);
   }
   return <section aria-labelledby="check-in-heading" className="max-w-2xl">
-    {!demo&&enabled&&<p role="status" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm font-semibold">Controlled synthetic testing only — do not enter real personal or sample details. Ticket creation remains blocked until the operator opens database intake.</p>}
+    {!demo&&enabled&&<p role="status" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm font-semibold">TEMPORARY SYNTHETIC TEST WINDOW — do not enter real personal or sample details. Use made-up names and contact numbers only. This is not live laboratory acceptance. Submissions stop when the database test window expires.</p>}
     <h2 id="check-in-heading" className="text-2xl font-extrabold tracking-tight">{demo?'Try the check-in experience':ticket?'Your sample intake ticket':'Client check-in'}</h2>
     {!demo&&!enabled?<div className="mt-5 overflow-hidden rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 via-white to-white shadow-sm">
         <div className="flex items-center gap-2.5 border-b border-teal-100 bg-white/70 px-5 py-3"><span className="relative flex size-2.5"><span className="absolute inline-flex size-full rounded-full bg-sky-400/70 motion-safe:animate-ping" /><span className="relative inline-flex size-2.5 rounded-full bg-teal-700" /></span><p className="text-xs font-bold uppercase tracking-widest text-teal-800">Online check-in is not open yet</p></div>
