@@ -1,0 +1,8 @@
+import { describe,it,expect } from 'vitest';
+import { manilaDate,parseDateView,validDate,dateConstraint,dateBadge } from '../src/lib/staff/date-views';
+describe('staff acceptance date views',()=>{
+ it('uses Manila calendar date across UTC midnight boundaries',()=>{expect(manilaDate(new Date('2026-12-13T16:00:00Z'))).toBe('2026-12-14');expect(manilaDate(new Date('2026-12-13T15:59:59Z'))).toBe('2026-12-13');});
+ it('defaults to today and safely handles invalid URL inputs',()=>{expect(parseDateView({},'2026-12-14')).toEqual({view:'today',date:'2026-12-14'});expect(parseDateView({view:'bogus',date:'2026-02-30'},'2026-12-14')).toEqual({view:'today',date:'2026-12-14'});expect(validDate('2028-02-29')).toBe(true);for(const date of ['2026-02-29','2026-13-01','2026-2-01','invalid'])expect(validDate(date)).toBe(false);});
+ it('keeps carry-over, upcoming, all and historical predicates distinct',()=>{expect(dateConstraint('today','2026-12-01','2026-12-14')).toEqual({operator:'lte',date:'2026-12-14'});expect(dateConstraint('upcoming','2026-12-01','2026-12-14')).toEqual({operator:'gt',date:'2026-12-14'});expect(dateConstraint('all','2026-12-01','2026-12-14')).toBeNull();for(const view of ['date','history'] as const)expect(dateConstraint(view,'2026-12-01','2026-12-14')).toEqual({operator:'eq',date:'2026-12-01'});});
+ it('labels only unfinished carry-over and upcoming tickets',()=>{expect(dateBadge('2026-12-13','2026-12-14','WAITING')).toBe('Carry-over');expect(dateBadge('2026-12-15','2026-12-14','WAITING')).toBe('Upcoming');expect(dateBadge('2026-12-14','2026-12-14','WAITING')).toBeNull();expect(dateBadge('2026-12-13','2026-12-14','RECEIVED')).toBeNull();});
+});

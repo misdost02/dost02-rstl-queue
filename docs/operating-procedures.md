@@ -56,3 +56,18 @@ browser. Signing out discards pending records after warning. Expired or cleared
 records cannot be recovered; use paper backup and reconcile within 24 hours.
 New walk-ins and uncached tickets continue on paper. No offline session controls,
 holiday edits, urgency changes, new numbering, or ticket creation are provided.
+
+## Staff acceptance-date views
+
+When acceptance scheduling is enabled, the staff page defaults to **Today &
+carry-over**, using the Asia/Manila date. **Upcoming** lists unfinished future
+acceptance dates; **All outstanding** removes the date constraint. **Specific date**
+shows unfinished tickets assigned to one acceptance date. **History** shows RECEIVED
+records for one selected acceptance date (defaults to today), not completion date.
+All sections have independent 25-ticket pagination; links preserve view/date.
+Changing the view resets pagination. Counts reflect the active filter. Existing
+priority and queue-entry ordering remain unchanged. History has no ticket actions.
+Future WAITING tickets display eligibility text and a disabled CALL button; database
+eligibility checks remain authoritative. Offline cache stays independent of these
+filters and includes the full active queue (within its existing 500-ticket limit).
+Client scheduling stays automatic; no appointments/date selection were added.
