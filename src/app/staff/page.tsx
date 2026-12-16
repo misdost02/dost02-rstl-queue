@@ -10,7 +10,6 @@ import { requireStaff } from '@/lib/auth/staff';
 import { TicketActions } from '@/components/staff/ticket-actions';
 import { WaitTimer } from '@/components/staff/wait-timer';
 import { LiveRefresh } from '@/components/staff/live-refresh';
-import { DailyDigest } from '@/components/staff/daily-digest';
 import { HolidayCalendar } from '@/components/staff/holiday-calendar';
 import { AssistedCheckIn } from '@/components/staff/assisted-check-in';
 import { laboratory, sampleCategories } from '@/lib/config';
@@ -51,7 +50,6 @@ export default async function StaffPage({searchParams}:{searchParams:Promise<Rec
         offline={offline?<OfflineReconciliation owner={user.id} tickets={offline.error||!offline.data||offline.data.length>500?null:offline.data}/>:<p className="rounded-xl border bg-white p-5">Offline reconciliation is not enabled in this environment.</p>}
         assisted={<><p className="mb-4 text-sm text-slate-600">Staff-assisted creation requires enabled database intake and an open operating session. If either is closed, a new ticket cannot be created.</p>{catalogError?<p role="alert" className="mb-6 rounded-xl bg-red-50 p-4 text-red-900">Analysis catalog unavailable. Assisted creation is hidden until it loads successfully.</p>:<AssistedCheckIn services={services}/>}</>}
         queue={<>
-      <details className="mb-6 rounded-xl border border-slate-200 bg-white p-5"><summary className="cursor-pointer font-bold">Daily summary</summary><div className="mt-4"><DailyDigest/></div></details>
       {laboratory.schedulingEnabled&&<section aria-label="Queue date views" className="mb-6 rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="text-xl font-bold">Queue by acceptance date</h2><p className="my-3 text-sm">Today in Asia/Manila: {today}. Carry-over keeps its queue position, subject to approved priority. History shows received tickets for the selected acceptance date, not the completion date.</p>
         <form action="/staff" method="get" className="flex flex-wrap items-end gap-4"><label className="text-sm font-semibold">View<select name="view" defaultValue={selection.view} className="mt-2 block rounded border p-3">{dateViews.map(v=><option key={v.value} value={v.value}>{v.label}</option>)}</select></label><label className="text-sm font-semibold">Acceptance date (Specific date / History)<input name="date" type="date" defaultValue={selection.date} className="mt-2 block rounded border p-3"/></label><button className="rounded bg-teal-700 p-3 font-semibold text-white">Apply date view</button></form>
