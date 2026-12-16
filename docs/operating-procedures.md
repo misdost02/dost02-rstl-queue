@@ -71,3 +71,14 @@ Future WAITING tickets display eligibility text and a disabled CALL button; data
 eligibility checks remain authoritative. Offline cache stays independent of these
 filters and includes the full active queue (within its existing 500-ticket limit).
 Client scheduling stays automatic; no appointments/date selection were added.
+
+## Reception navigation
+
+Horizontal, keyboard-accessible tabs separate Queue (default), Staff Assisted
+Check-in, Calendar, and Offline Syncing. On small screens the bar scrolls sideways.
+Sections remain mounted and are hidden rather than removed when switching, retaining
+forms, queue filters/pagination and local offline work without navigation. The offline
+tab shows the current pending receipt count. Changing queue filters/pagination still
+uses the existing server-backed URLs. Daily summary is collapsed within Queue.
+Header sign-out, role, connection status and refresh remain outside the panels.
+No workflow, authorization, intake flag or database changes accompany this layout.

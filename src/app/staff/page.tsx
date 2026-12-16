@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ReceptionNavigation } from '@/components/staff/reception-navigation';
 import { dateViews, manilaDate, parseDateView, dateConstraint, dateBadge } from '@/lib/staff/date-views';
 import { StaffSignOut } from '@/components/staff/staff-sign-out';
 import { OfflineReconciliation } from '@/components/staff/offline-reconciliation';
@@ -43,10 +44,12 @@ export default async function StaffPage({searchParams}:{searchParams:Promise<Rec
   return <div><div className="hero"><div className="tricolor" aria-hidden="true"/><header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-6"><div className="flex items-center gap-4"><DostLogo height={40}/><div><p className="text-[11px] font-bold uppercase tracking-[.22em] text-dost-gold">DOST Region II · RSTL</p><h1 className="mt-1 text-2xl font-extrabold tracking-tight">Reception workspace</h1></div></div><StaffSignOut/></header></div><div className="mx-auto max-w-6xl px-5 py-2">
     <main id="main" className="py-8"><div className="mb-6 flex flex-wrap items-center justify-between gap-3"><p className="flex items-center gap-2 text-sm text-slate-600"><ShieldCheck size={18} aria-hidden="true"/>Approved {membership.role.toLowerCase()} · Counter</p><LiveRefresh/></div>
       <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm leading-relaxed text-amber-950"><strong>Release gates remain in effect.</strong> {laboratory.checkInEnabled?'Temporary synthetic test check-in is enabled; database intake is controlled separately. Do not use real personal or sample details.':'Public check-in is disabled.'} Assisted creation requires enabled database intake, approved services, and an open operating session. Ticket Realtime publication is configured; delivery verification is still required. Timed refresh remains available.</div>
-      {laboratory.schedulingEnabled&&<HolidayCalendar holidays={holidays?.data??[]} unavailable={!!holidays?.error}/>}
-      {offline&&<OfflineReconciliation owner={user.id} tickets={offline.error||!offline.data||offline.data.length>500?null:offline.data}/>}
-      <DailyDigest/>
-      {catalogError?<p role="alert" className="mb-6 rounded-xl bg-red-50 p-4 text-red-900">Analysis catalog unavailable. Assisted creation is hidden until it loads successfully.</p>:<AssistedCheckIn services={services}/>}
+      <ReceptionNavigation
+        calendar={laboratory.schedulingEnabled?<HolidayCalendar holidays={holidays?.data??[]} unavailable={!!holidays?.error}/>:<p className="rounded-xl border bg-white p-5">Calendar controls are unavailable while acceptance scheduling is disabled.</p>}
+        offline={offline?<OfflineReconciliation owner={user.id} tickets={offline.error||!offline.data||offline.data.length>500?null:offline.data}/>:<p className="rounded-xl border bg-white p-5">Offline reconciliation is not enabled in this environment.</p>}
+        assisted={<><p className="mb-4 text-sm text-slate-600">Staff-assisted creation requires enabled database intake and an open operating session. If either is closed, a new ticket cannot be created.</p>{catalogError?<p role="alert" className="mb-6 rounded-xl bg-red-50 p-4 text-red-900">Analysis catalog unavailable. Assisted creation is hidden until it loads successfully.</p>:<AssistedCheckIn services={services}/>}</>}
+        queue={<>
+      <details className="mb-6 rounded-xl border border-slate-200 bg-white p-5"><summary className="cursor-pointer font-bold">Daily summary</summary><div className="mt-4"><DailyDigest/></div></details>
       {laboratory.schedulingEnabled&&<section aria-label="Queue date views" className="mb-6 rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="text-xl font-bold">Queue by acceptance date</h2><p className="my-3 text-sm">Today in Asia/Manila: {today}. Carry-over keeps its queue position, subject to approved priority. History shows received tickets for the selected acceptance date, not the completion date.</p>
         <form action="/staff" method="get" className="flex flex-wrap items-end gap-4"><label className="text-sm font-semibold">View<select name="view" defaultValue={selection.view} className="mt-2 block rounded border p-3">{dateViews.map(v=><option key={v.value} value={v.value}>{v.label}</option>)}</select></label><label className="text-sm font-semibold">Acceptance date (Specific date / History)<input name="date" type="date" defaultValue={selection.date} className="mt-2 block rounded border p-3"/></label><button className="rounded bg-teal-700 p-3 font-semibold text-white">Apply date view</button></form>
@@ -62,5 +65,6 @@ export default async function StaffPage({searchParams}:{searchParams:Promise<Rec
           {(section.count>25||section.page>1)&&<nav aria-label={`${section.label} pages`} className="mt-4 flex items-center gap-5 text-sm font-semibold">{section.page>1&&<Link href={pageLink(section.status,section.page-1)}>← Previous</Link>}<span>Page {section.page} · 25 per page</span>{section.page*25<section.count&&<Link href={pageLink(section.status,section.page+1)}>Next →</Link>}</nav>}
         </>}
       </section>)}
+      </>}/>
     </main></div></div>;
 }

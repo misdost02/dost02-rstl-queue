@@ -1,10 +1,13 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { usePendingReceipts } from './reception-navigation';
 import { reconcileOfflineReceipt } from '@/app/staff/actions';
 import { readOfflineCache, offlineLifetime, type OfflineCache, type OfflineTicket } from '@/lib/staff/offline';
 const key='rstl-staff-offline-v1';
 export function OfflineReconciliation({owner,tickets}:{owner:string;tickets:OfflineTicket[]|null}) {
+ const reportPending=usePendingReceipts();
  const [cache,setCache]=useState<OfflineCache|null>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+ useEffect(()=>{reportPending(cache?.entries.filter(t=>t.receivedAt).length??0);},[cache,reportPending]);
  useEffect(()=>{
   const initial=setTimeout(()=>{try {const raw=localStorage.getItem(key),saved=readOfflineCache(raw,owner);if(raw&&!saved)localStorage.removeItem(key);setCache(saved);}catch{setMessage('Device storage unavailable; use paper records.');}},0);
   const timer=setInterval(()=>{try{const raw=localStorage.getItem(key);if(raw&&!readOfflineCache(raw,owner)){localStorage.removeItem(key);setCache(null);setMessage('Offline cache expired. Use manual records.');}}catch{/* Storage failure is reported on next write. */}},60000);
