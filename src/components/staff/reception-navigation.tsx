@@ -2,9 +2,9 @@
 import { createContext, useContext, useRef, useState, type ReactNode, type KeyboardEvent } from 'react';
 const PendingReceipts = createContext<(count:number)=>void>(()=>{});
 export function usePendingReceipts(){return useContext(PendingReceipts);}
-const tabs=[['queue','Queue'],['assisted','Staff Assisted Check-in'],['calendar','Calendar'],['offline','Offline Syncing']] as const;
+const tabs=[['queue','Queue'],['assisted','Staff Assisted Check-in'],['calendar','Calendar'],['offline','Offline Syncing'],['reports','Generate Reports']] as const;
 type Tab=typeof tabs[number][0];
-export function ReceptionNavigation({queue,assisted,calendar,offline}:{queue:ReactNode;assisted:ReactNode;calendar:ReactNode;offline:ReactNode}){
+export function ReceptionNavigation({queue,assisted,calendar,offline,reports}:{queue:ReactNode;assisted:ReactNode;calendar:ReactNode;offline:ReactNode;reports:ReactNode}){
  const [active,setActive]=useState<Tab>('queue');
  const [pending,setPending]=useState(0);
  const buttons=useRef<(HTMLButtonElement|null)[]>([]);
@@ -17,7 +17,7 @@ export function ReceptionNavigation({queue,assisted,calendar,offline}:{queue:Rea
   else return;
   event.preventDefault();setActive(tabs[next][0]);buttons.current[next]?.focus();
  }
- const panels={queue,assisted,calendar,offline};
+ const panels={queue,assisted,calendar,offline,reports};
  return <PendingReceipts.Provider value={setPending}>
   <div role="tablist" aria-label="Reception sections" className="mb-7 flex gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-slate-100 p-1.5">
    {tabs.map(([id,label],index)=><button key={id} ref={element=>{buttons.current[index]=element;}} id={`reception-tab-${id}`} type="button" role="tab" aria-selected={active===id} aria-controls={`reception-panel-${id}`} tabIndex={active===id?0:-1} onKeyDown={event=>keyboard(event,index)} onClick={()=>setActive(id)} className={`min-h-12 shrink-0 whitespace-nowrap rounded-xl px-5 py-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${active===id?'bg-teal-700 text-white shadow-sm':'text-slate-700 hover:bg-white'}`}>
