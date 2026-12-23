@@ -33,5 +33,5 @@ export function LiveRefresh() {
     window.addEventListener('online',visible);window.addEventListener('focus',visible);document.addEventListener('visibilitychange',visible);
     return()=>{disposed=true;clearInterval(timer);if(debounce)clearTimeout(debounce);subscription.unsubscribe();void client.removeChannel(channel);window.removeEventListener('online',visible);window.removeEventListener('focus',visible);document.removeEventListener('visibilitychange',visible);};
   },[router]);
-  return <div className="flex flex-wrap items-center gap-3"><span role="status" className="text-xs text-slate-600">{pending?'Refreshing…':status}</span><button onClick={()=>startTransition(()=>router.refresh())} disabled={pending} className="min-h-11 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Refresh queue</button></div>;
+  return <div className="flex flex-wrap items-center gap-3"><span role="status" className="text-xs text-slate-600">{pending?'Refreshing…':status}</span><button onClick={()=>startTransition(()=>router.refresh())} disabled={pending} className="min-h-11 rounded-xl border border-slate-300 bg-white/80 px-4 py-2 text-sm font-semibold text-teal-800 hover:bg-white disabled:opacity-50">Refresh queue</button></div>;
 }
