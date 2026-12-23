@@ -376,3 +376,21 @@ input:focus, select:focus, textarea:focus { border-color: #0f3a94; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .tilt { transform: none; }
 }
+
+/* Staff dashboard: glass panels over a DOST blue backdrop. Scoped to .dash. */
+.dash { min-height: 100dvh; background: radial-gradient(55rem 38rem at 0% 0%, rgba(59, 130, 246, .55), transparent 65%), radial-gradient(45rem 36rem at 100% 15%, rgba(56, 189, 248, .35), transparent 60%), radial-gradient(60rem 45rem at 55% 100%, rgba(37, 99, 235, .5), transparent 65%), #07173d; }
+.dash-glass { color: #fff; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 22px 45px -28px rgba(0, 0, 0, .7); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); }
+.dash .dash-bar, .dash .dash-ticket, .dash [role='tabpanel'] :is(section, details:not(.dash-notice))[class*='rounded'], .dash [role='tabpanel'] p[class*='bg-white'] { color: #0f172a; background: rgba(255, 255, 255, .9); border: 1px solid rgba(255, 255, 255, .75); box-shadow: 0 24px 50px -30px rgba(0, 0, 0, .65); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); }
+.dash [role='tabpanel'] :is(section, details)[class*='rounded'] { border-radius: 1.5rem; }
+.dash [role='tabpanel'] :is(input:not([type='checkbox']), select) { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: .75rem; }
+.dash [role='tabpanel'] :is(section, article) button:not([class*='bg-']) { background: #eef4ff; border: 1px solid #c7d9fb; border-radius: .75rem; font-weight: 700; color: #0f3a94; }
+.dash-tile { position: relative; overflow: hidden; transition: transform .25s ease, background-color .25s ease; }
+.dash-tile::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--tone); }
+.dash-tile:hover { transform: translateY(-4px); background: rgba(255, 255, 255, .17); }
+.dash-ticket { border-top: 4px solid var(--tone) !important; transition: transform .25s ease; }
+.dash-ticket:hover { transform: translateY(-3px); }
+.dash-notice summary::-webkit-details-marker { display: none; }
+.dash-notice[open] summary svg { transform: rotate(180deg); }
+.dash-panel:not([hidden]) { animation: dashin .45s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes dashin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dash-panel:not([hidden]) { animation: none; } .dash-tile, .dash-ticket { transition: none; } }

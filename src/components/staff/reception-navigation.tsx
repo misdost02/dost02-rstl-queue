@@ -1,5 +1,7 @@
 'use client';
 import { createContext, useContext, useRef, useState, type ReactNode, type KeyboardEvent } from 'react';
+import { CalendarDays, FileBarChart, ListOrdered, RefreshCw, UserPlus } from 'lucide-react';
+const icons={queue:ListOrdered,assisted:UserPlus,calendar:CalendarDays,offline:RefreshCw,reports:FileBarChart};
 const PendingReceipts = createContext<(count:number)=>void>(()=>{});
 export function usePendingReceipts(){return useContext(PendingReceipts);}
 const tabs=[['queue','Queue'],['assisted','Staff Assisted Check-in'],['calendar','Calendar'],['offline','Offline Syncing'],['reports','Generate Reports']] as const;
@@ -19,12 +21,12 @@ export function ReceptionNavigation({queue,assisted,calendar,offline,reports}:{q
  }
  const panels={queue,assisted,calendar,offline,reports};
  return <PendingReceipts.Provider value={setPending}>
-  <div role="tablist" aria-label="Reception sections" className="mb-7 flex gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-slate-100 p-1.5">
-   {tabs.map(([id,label],index)=><button key={id} ref={element=>{buttons.current[index]=element;}} id={`reception-tab-${id}`} type="button" role="tab" aria-selected={active===id} aria-controls={`reception-panel-${id}`} tabIndex={active===id?0:-1} onKeyDown={event=>keyboard(event,index)} onClick={()=>setActive(id)} className={`min-h-12 shrink-0 whitespace-nowrap rounded-xl px-5 py-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 ${active===id?'bg-teal-700 text-white shadow-sm':'text-slate-700 hover:bg-white'}`}>
-    {label}{id==='offline'&&pending>0&&<span aria-live="polite" className="ml-2 rounded-full bg-amber-200 px-2 py-0.5 text-xs text-amber-950">{pending} pending</span>}
-   </button>)}
+  <div role="tablist" aria-label="Reception sections" className="dash-glass mb-6 flex gap-1 overflow-x-auto rounded-2xl p-1.5">
+   {tabs.map(([id,label],index)=>{const Icon=icons[id];return <button key={id} ref={element=>{buttons.current[index]=element;}} id={`reception-tab-${id}`} type="button" role="tab" aria-selected={active===id} aria-controls={`reception-panel-${id}`} tabIndex={active===id?0:-1} onKeyDown={event=>keyboard(event,index)} onClick={()=>setActive(id)} className={`flex min-h-12 flex-1 items-center justify-center gap-2 shrink-0 whitespace-nowrap rounded-xl px-5 py-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 ${active===id?'bg-white text-teal-800 shadow-lg':'text-white/85 hover:bg-white/10'}`}>
+    <Icon size={17} aria-hidden="true"/>{label}{id==='offline'&&pending>0&&<span aria-live="polite" className="ml-2 rounded-full bg-amber-200 px-2 py-0.5 text-xs text-amber-950">{pending} pending</span>}
+   </button>;})}
   </div>
   {/* Keep every panel mounted: section switches must not lose forms or offline state. */}
-  {tabs.map(([id])=><div key={id} role="tabpanel" id={`reception-panel-${id}`} aria-labelledby={`reception-tab-${id}`} hidden={active!==id} tabIndex={0}>{panels[id]}</div>)}
+  {tabs.map(([id])=><div key={id} role="tabpanel" id={`reception-panel-${id}`} aria-labelledby={`reception-tab-${id}`} hidden={active!==id} tabIndex={0} className="dash-panel">{panels[id]}</div>)}
  </PendingReceipts.Provider>;
 }
