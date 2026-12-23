@@ -21,8 +21,8 @@ export function ReceptionNavigation({queue,assisted,calendar,offline,reports}:{q
  }
  const panels={queue,assisted,calendar,offline,reports};
  return <PendingReceipts.Provider value={setPending}>
-  <div role="tablist" aria-label="Reception sections" className="dash-glass mb-6 flex gap-1 overflow-x-auto rounded-2xl p-1.5">
-   {tabs.map(([id,label],index)=>{const Icon=icons[id];return <button key={id} ref={element=>{buttons.current[index]=element;}} id={`reception-tab-${id}`} type="button" role="tab" aria-selected={active===id} aria-controls={`reception-panel-${id}`} tabIndex={active===id?0:-1} onKeyDown={event=>keyboard(event,index)} onClick={()=>setActive(id)} className={`flex min-h-12 flex-1 items-center justify-center gap-2 shrink-0 whitespace-nowrap rounded-xl px-5 py-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 ${active===id?'bg-white text-teal-800 shadow-lg':'text-white/85 hover:bg-white/10'}`}>
+  <div role="tablist" aria-label="Reception sections" className="dash-glass dash-dock flex gap-1 overflow-x-auto rounded-full p-1.5">
+   {tabs.map(([id,label],index)=>{const Icon=icons[id];return <button key={id} ref={element=>{buttons.current[index]=element;}} id={`reception-tab-${id}`} type="button" role="tab" aria-selected={active===id} aria-controls={`reception-panel-${id}`} tabIndex={active===id?0:-1} onKeyDown={event=>keyboard(event,index)} onClick={()=>setActive(id)} className={`flex min-h-12 flex-1 items-center justify-center gap-2 shrink-0 whitespace-nowrap rounded-full px-5 py-3 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 ${active===id?'bg-white text-teal-800 shadow-lg':'text-white/85 hover:bg-white/10'}`}>
     <Icon size={17} aria-hidden="true"/>{label}{id==='offline'&&pending>0&&<span aria-live="polite" className="ml-2 rounded-full bg-amber-200 px-2 py-0.5 text-xs text-amber-950">{pending} pending</span>}
    </button>;})}
   </div>
