@@ -437,5 +437,30 @@ input:focus, select:focus, textarea:focus { border-color: #0f3a94; }
 @media (max-width: 639px) {
   .dash-top { padding: .8rem; }
   .dash-top img { height: 24px !important; width: 99px !important; }
-  .dash-top [role='status'] { display: none; }
 }
+
+/* Engraved ring pattern, and a single entrance when a ticket reaches the Counter. */
+.big-stub { position: relative; overflow: hidden; }
+.big-stub > :not(.big-engraving) { position: relative; }
+.big-engraving { position: absolute; right: -4.5rem; top: 50%; width: 24rem; height: 24rem; transform: translateY(-50%); color: rgba(169, 208, 255, .3); pointer-events: none; }
+.big-ticket { animation: ticketin .5s cubic-bezier(.2, .8, .2, 1); }
+@keyframes ticketin { from { transform: translateY(18px); opacity: 0; } }
+.live-dot { box-shadow: 0 0 0 4px rgba(16, 185, 129, .18); }
+
+/* Month calendar */
+.cal-nav { display: grid; min-width: 2.75rem; min-height: 2.75rem; place-items: center; border-radius: .75rem; background: #fff; border: 1px solid #d8e1f2; color: #0b2e78; }
+.cal-nav:hover { background: #eef4ff; }
+.cal-day { display: flex; min-width: 0; min-height: clamp(3.4rem, 8vw, 5.4rem); flex-direction: column; align-items: flex-start; padding: .5rem; border-radius: .9rem; background: #fff; border: 2px solid transparent; font-size: .95rem; font-weight: 800; text-align: left; transition: background-color .15s, border-color .15s; }
+.cal-day:hover { border-color: #8db3fa; }
+.cal-day[aria-pressed='true'] { border-color: #0f3a94; }
+.cal-closed { background: rgba(216, 225, 242, .45); color: #5d6c8c; }
+.cal-off { background: #ffe4e9; color: #9f1239; }
+.cal-past { opacity: .55; }
+.cal-today { display: grid; min-width: 1.75rem; height: 1.75rem; margin: -.2rem 0 0 -.2rem; place-items: center; border-radius: 99px; background: #0f3a94; color: #fff; }
+.cal-bar { height: 5px; flex: 1; border-radius: 99px; }
+
+.seg { display: grid; min-height: 2.75rem; cursor: pointer; place-items: center; border-radius: .6rem; font-size: .875rem; font-weight: 700; color: #46547a; }
+.seg:has(input:checked) { background: #fff; color: #0b2e78; box-shadow: 0 4px 12px -6px rgba(15, 58, 148, .5); }
+.seg:has(input:focus-visible) { outline: 3px solid #2f63d3; outline-offset: 2px; }
+@media (max-width: 639px) { .cal-day { padding: .35rem; } .cal-off span:last-child { font-size: 0; } }
+@media (prefers-reduced-motion: reduce) { .big-ticket { animation: none; } }

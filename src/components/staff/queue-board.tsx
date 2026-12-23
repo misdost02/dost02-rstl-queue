@@ -47,11 +47,17 @@ function Actions({ ticket, today }: { ticket: Ticket; today: string }) {
   return <TicketActions id={ticket.id} version={ticket.row_version} status={ticket.status} priority={ticket.is_rush} callBlockedReason={ticket.acceptance_date > today ? `Eligible from ${ticket.acceptance_date} (Asia/Manila).` : undefined} />;
 }
 
+/** Fine engraved rings, like the pattern printed on real tickets. */
+const engraving = Array.from({ length: 18 }, (_, i) => i * 10);
+function Engraving() {
+  return <svg viewBox="-130 -130 260 260" className="big-engraving" aria-hidden="true">{engraving.map((a) => <ellipse key={a} rx="122" ry="46" transform={`rotate(${a})`} fill="none" stroke="currentColor" strokeWidth=".7" />)}</svg>;
+}
+
 /** The person being served, drawn as a large ticket: number on the stub, work on the body. */
 function ServingTicket({ ticket, today }: { ticket: Ticket; today: string }) {
   return (
     <article className="big-ticket">
-      <div className="big-stub">
+      <div className="big-stub"><Engraving />
         <p className="flex items-center gap-2 text-sm font-bold text-sky-200"><BellRing size={16} aria-hidden="true" />Now serving</p>
         <h3 className="my-3 text-[clamp(3.25rem,7vw,5.75rem)] font-black leading-none tracking-tight">{ticket.ticket_number}</h3>
         <p className="break-words text-xl font-extrabold">{ticket.client_name}</p>
@@ -85,7 +91,7 @@ function CallNext({ ticket }: { ticket: Ticket }) {
 function FreeCounter({ next, waiting, today }: { next?: Ticket; waiting: number; today: string }) {
   return (
     <div className="big-ticket">
-      <div className="big-stub">
+      <div className="big-stub"><Engraving />
         <p className="flex items-center gap-2 text-sm font-bold text-sky-200"><span className="size-2.5 rounded-full bg-emerald-300" aria-hidden="true" />Open</p>
         <p className="mt-3 text-4xl font-black leading-tight tracking-tight sm:text-5xl">The Counter is free</p>
         <p className="mt-3 max-w-xs text-sm text-white/75">{next ? 'Call the next client when you are ready.' : waiting ? 'Pick a ticket from the line below.' : 'New tickets will appear here on their own.'}</p>
@@ -124,6 +130,7 @@ export function QueueBoard({ sections, today, canCallNext }: { sections: BoardSe
   const parked = sections.filter((s) => s.status === 'HOLD' || s.status === 'NO_SHOW');
   const history = line?.status === 'RECEIVED';
   const next = canCallNext && line && !history && line.page === 1 ? line.tickets.find((t) => !(t.acceptance_date > today)) : undefined;
+  const oldest = line && !history && line.tickets.length && line.count === line.tickets.length ? line.tickets.reduce((a, t) => (t.created_at < a ? t.created_at : a), line.tickets[0].created_at) : null;
   const selected = openId ? sections.flatMap((s) => s.tickets).find((t) => t.id === openId) : undefined;
 
   return (
@@ -141,7 +148,7 @@ export function QueueBoard({ sections, today, canCallNext }: { sections: BoardSe
       <div className={`mt-8 grid items-start gap-6 ${parked.length ? 'xl:grid-cols-[minmax(0,1fr)_20rem]' : ''}`}>
         {line && (
           <section id={line.status} aria-labelledby="heading-line" className="scroll-mt-6">
-            <div className="mb-4 flex items-baseline gap-3"><h2 id="heading-line" className="text-2xl font-extrabold tracking-tight">{history ? 'Received history' : 'The line'}</h2><p className="text-sm font-semibold text-slate-500">{line.failed ? 'Unavailable' : `${line.count} ${history ? 'received' : 'waiting'}`}</p></div>
+            <div className="mb-4 flex items-baseline gap-3"><h2 id="heading-line" className="text-2xl font-extrabold tracking-tight">{history ? 'Received history' : 'The line'}</h2><p className="text-sm font-semibold text-slate-500">{line.failed ? 'Unavailable' : `${line.count} ${history ? 'received' : 'waiting'}${oldest && now !== null ? ` · longest wait ${shortWait(oldest, now)}` : ''}`}</p></div>
             {line.failed ? <Failed /> : line.tickets.length ? (
               <ol className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,13.5rem),1fr))] gap-4">
                 {line.tickets.map((t, i) => {
